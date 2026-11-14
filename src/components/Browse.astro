@@ -11,6 +11,9 @@ const { editor } = Astro.props;
 const families = editor ? familiesForEditor(editor) : getFamilies();
 const featured = featuredFamilies().filter((f) => families.includes(f));
 const total = getFamilies().length;
+// The rest of the grid is rendered in the browser from /data/themes.json when needed.
+const PAGE = 48;
+const sample = families[0];
 
 // Real backgrounds are too close to black or white to tell apart at this size, so each
 // tone gets a clear mid-strength colour that reads on both site color schemes.
@@ -23,8 +26,12 @@ const tones: { id: Tone; label: string; color: string }[] = [
 ];
 ---
 
-<div class="browse wrap" data-browse>
+<div class="browse wrap" data-browse data-editor={editor} data-page={PAGE}>
   <aside class="filters" id="filters" aria-label="Filters">
+    <div class="f-search" role="search">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+      <input type="search" data-side-search aria-label="Search themes" placeholder="Search themes" autocomplete="off" spellcheck="false" />
+    </div>
     <section class="f-group">
       <h2>Editor</h2>
       <ul class="f-editors">
@@ -86,7 +93,7 @@ const tones: { id: Tone; label: string; color: string }[] = [
 
     {
       featured.length > 0 && (
-        <section class="section" data-featured-section aria-labelledby="featured-h">
+        <section class="section featured" data-featured-section aria-labelledby="featured-h">
           <div class="section-head">
             <h2 id="featured-h">Featured</h2>
           </div>
@@ -115,7 +122,15 @@ const tones: { id: Tone; label: string; color: string }[] = [
         </div>
       </div>
       <div class="grid" data-grid>
-        {families.map((f) => <ThemeCard family={f} editor={editor} frame={editor} />)}
+        {families.slice(0, PAGE).map((f) => <ThemeCard family={f} editor={editor} frame={editor} />)}
+      </div>
+      {sample && (
+        <template data-card-tpl>
+          <ThemeCard family={sample} editor={editor} frame={editor} />
+        </template>
+      )}
+      <div class="more" data-more hidden={families.length <= PAGE}>
+        <button type="button" class="btn" data-more-button>Show more themes</button>
       </div>
       <p class="empty" data-empty hidden>
         No themes match these filters. <button type="button" class="f-reset" data-reset>Clear filters</button>

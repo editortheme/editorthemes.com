@@ -1,10 +1,10 @@
 ---
 import "../styles/mockups.css";
-import { editorsFor, portsFor, variantUrl } from "../data";
+import { editorsFor, portsFor, variantSuffix, variantUrl } from "../data";
 import { installInfo, priceLabel } from "../lib/install";
-import { similar, type Match } from "../lib/related";
+import { related, type Match } from "../lib/related";
 import { snippets } from "../lib/snippets";
-import type { EditorId, Family, Variant } from "../lib/types";
+import type { EditorId, Family, Pricing, Variant } from "../lib/types";
 import { themeVars } from "../lib/vars";
 import CodePanes from "./mockups/CodePanes.astro";
 import Classic from "./mockups/Classic.astro";
@@ -32,7 +32,12 @@ const activateFor = (id: EditorId): string | undefined => {
 };
 
 // Similar themes, per editor and across editors.
-const perEditor = new Map<EditorId, Match[]>(editors.map((e) => [e.id, similar(family, variant, { editor: e.id, limit: 4 })]));
+const { perEditor, across } = related(
+  family,
+  variant,
+  editors.map((e) => e.id),
+  { perEditor: 4, across: 8 },
+);
 const union = new Map<string, { match: Match; ranks: string[] }>();
 for (const [id, matches] of perEditor) {
   matches.forEach((m, i) => {
@@ -42,10 +47,19 @@ for (const [id, matches] of perEditor) {
   });
 }
 const initialRelated = new Set((perEditor.get(initialEditor) ?? []).map((m) => m.family.slug));
-const across = similar(family, variant, { limit: 8 });
 let shownAcross = 0;
 
-const pricing = family.pricing;
+// The price depends on the editor: Monokai Pro is paid for VS Code but ships free with Helix.
+const priceGroups: { editors: string; initial: boolean; pricing: Pricing }[] = [];
+for (const e of editors) {
+  const pricing = portsFor(family, e.id)[0]?.pricing ?? family.pricing;
+  const key = JSON.stringify(pricing);
+  const group = priceGroups.find((g) => JSON.stringify(g.pricing) === key);
+  if (group) {
+    group.editors += ` ${e.id}`;
+    group.initial ||= e.id === initialEditor;
+  } else priceGroups.push({ editors: e.id, initial: e.id === initialEditor, pricing });
+}
 const otherVariants = family.variants.filter((v) => v.slug !== variant.slug);
 const editorNames = editors.map((e) => e.name).join(", ");
 
@@ -93,27 +107,38 @@ const paletteGroups = [
     <ol class="crumbs">
       <li><a href="/">Themes</a></li>
       <li><a href={variantUrl(family, family.variants.find((v) => v.slug === family.defaultVariant) ?? variant)}>{family.name}</a></li>
-      {variant.slug !== family.defaultVariant && <li aria-current="page">{variant.name}</li>}
+      {variant.slug !== family.defaultVariant && <li aria-current="page">{variantSuffix(family, variant) || variant.name}</li>}
     </ol>
   </nav>
 
   <div class="d-head">
     <div class="d-title">
       <h1>
-        {family.name}{variant.name !== family.name && <span> {variant.name}</span>}
+        {family.name}{variantSuffix(family, variant) && <span> {variantSuffix(family, variant)}</span>}
       </h1>
-      <p class="d-desc">{family.description}</p>
+      {family.description && <p class="d-desc">{family.description}</p>}
       <div class="d-meta">
         <span>by {family.author}</span>
         <span>{variant.kind === "dark" ? "Dark" : "Light"}</span>
-        <span>{priceLabel(pricing)}</span>
+        {priceGroups.map((g) => <span data-for-editor={g.editors} hidden={!g.initial}>{priceLabel(g.pricing)}</span>)}
         {family.license && <span>{family.license}</span>}
         {family.featured && <span class="tag tag-featured">Featured</span>}
       </div>
     </div>
     <div class="d-actions">
-      {pricing.model === "paid" && <a class="btn btn-primary" href={pricing.url} rel="noopener">Buy for {pricing.price}</a>}
-      {pricing.model === "freemium" && <a class="btn" href={pricing.url} rel="noopener">Premium version</a>}
+      {
+        priceGroups.map(({ pricing, editors: ids, initial }) =>
+          pricing.model === "paid" ? (
+            <a class="btn btn-primary" data-for-editor={ids} hidden={!initial} href={pricing.url} rel="noopener">
+              {pricing.price === "Paid" ? "Buy" : `Buy for ${pricing.price}`}
+            </a>
+          ) : pricing.model === "freemium" ? (
+            <a class="btn" data-for-editor={ids} hidden={!initial} href={pricing.url} rel="noopener">
+              Premium version
+            </a>
+          ) : null,
+        )
+      }
       {family.repo && <a class="btn" href={family.repo} rel="noopener">Source</a>}
       {family.homepage && <a class="btn" href={family.homepage} rel="noopener">Website</a>}
     </div>
@@ -125,7 +150,7 @@ const paletteGroups = [
         {family.variants.map((v) => (
           <a href={variantUrl(family, v)} aria-current={v.slug === variant.slug ? "page" : undefined} data-variant-link>
             <span class="swatch" style={`--sw-bg:${v.ui.bg};--sw-fg:${v.syntax.keyword}`} />
-            {v.name}
+            {variantSuffix(family, v) || v.name}
           </a>
         ))}
       </nav>
@@ -160,17 +185,17 @@ const paletteGroups = [
           const panes = e.id === initialEditor;
           return (
             <div data-mockup={e.id} hidden={hidden} class="mk-wrap">
-              {e.chrome === "vscode" && <VSCode lang={initialLang}>{panes && <CodePanes initial={initialLang} />}</VSCode>}
-              {e.chrome === "jetbrains" && <JetBrains lang={initialLang}>{panes && <CodePanes initial={initialLang} />}</JetBrains>}
-              {e.chrome === "zed" && <Zed lang={initialLang}>{panes && <CodePanes initial={initialLang} />}</Zed>}
+              {e.chrome === "vscode" && <VSCode lang={initialLang}>{panes && <CodePanes initial={initialLang} lazy />}</VSCode>}
+              {e.chrome === "jetbrains" && <JetBrains lang={initialLang}>{panes && <CodePanes initial={initialLang} lazy />}</JetBrains>}
+              {e.chrome === "zed" && <Zed lang={initialLang}>{panes && <CodePanes initial={initialLang} lazy />}</Zed>}
               {(e.id === "neovim" || e.id === "vim" || e.id === "helix" || e.id === "emacs") && (
                 <Terminal lang={initialLang} flavor={e.id} activate={activateFor(e.id)}>
-                  {panes && <CodePanes initial={initialLang} />}
+                  {panes && <CodePanes initial={initialLang} lazy />}
                 </Terminal>
               )}
               {(e.id === "sublime" || e.id === "xcode" || e.id === "visualstudio") && (
                 <Classic lang={initialLang} flavor={e.id}>
-                  {panes && <CodePanes initial={initialLang} />}
+                  {panes && <CodePanes initial={initialLang} lazy />}
                 </Classic>
               )}
             </div>
@@ -265,9 +290,15 @@ const paletteGroups = [
           <dd>{family.author}</dd>
           <dt>Price</dt>
           <dd>
-            {pricing.model === "free" && "Free"}
-            {pricing.model === "paid" && <a href={pricing.url} rel="noopener">{pricing.price}</a>}
-            {pricing.model === "freemium" && pricing.note}
+            {
+              priceGroups.map(({ pricing, editors: ids, initial }) => (
+                <span data-for-editor={ids} hidden={!initial}>
+                  {pricing.model === "free" && "Free"}
+                  {pricing.model === "paid" && <a href={pricing.url} rel="noopener">{pricing.price}</a>}
+                  {pricing.model === "freemium" && pricing.note}
+                </span>
+              ))
+            }
           </dd>
           {
             family.license && (

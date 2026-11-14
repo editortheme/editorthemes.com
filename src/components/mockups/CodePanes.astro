@@ -4,9 +4,11 @@ import { snippets, type Snippet } from "../../lib/snippets";
 
 interface Props {
   initial: string;
+  /** Render only the initial language; the others load from /data/panes when picked. */
+  lazy?: boolean;
 }
 
-const { initial } = Astro.props;
+const { initial, lazy = false } = Astro.props;
 
 const iconColor: Record<string, string> = {
   ts: "var(--e-blue)",
@@ -31,7 +33,9 @@ function gitStatus(s: Snippet, file: string): string {
 }
 
 const panes = await Promise.all(
-  snippets.map(async (s) => ({
+  snippets
+    .filter((s) => !lazy || s.id === initial)
+    .map(async (s) => ({
     s,
     code: await codeHtml(s.id),
     minimap: await minimapHtml(s.id),

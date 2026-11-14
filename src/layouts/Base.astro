@@ -6,6 +6,7 @@ import "@fontsource/jetbrains-mono/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-400-italic.css";
 import "../styles/global.css";
 import { getFamilies } from "../data";
+import { previewHtml } from "../lib/highlight";
 
 interface Props {
   title: string;
@@ -19,6 +20,7 @@ const { title, description, searchAction = "/", nav } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const fullTitle = title === "editorthemes" ? "editorthemes: color themes for every editor" : `${title} · editorthemes`;
 const themeCount = getFamilies().length;
+const cardCode = await previewHtml("ts");
 ---
 
 <!doctype html>
@@ -34,8 +36,21 @@ const themeCount = getFamilies().length;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Every card shows the same code sample, so pages carry it once and cards copy it in as they are parsed.
+      customElements.define(
+        "et-code",
+        class extends HTMLElement {
+          connectedCallback() {
+            const tpl = document.getElementById("et-code");
+            if (!this.firstChild && tpl instanceof HTMLTemplateElement) this.append(tpl.content.cloneNode(true));
+          }
+        },
+      );
+    </script>
   </head>
   <body>
+    <template id="et-code" set:html={cardCode} />
     <header class="site-header">
       <div class="wrap">
         <a class="wordmark" href="/" aria-label="editorthemes home">

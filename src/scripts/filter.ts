@@ -1,3 +1,10 @@
+/**
+ * Browse pages: filters, search and sorting over the full theme index. The page ships the
+ * first cards as HTML; the index (/data/themes.json) is fetched on the first interaction,
+ * or right away when the URL already carries filters, and further cards are built from it.
+ */
+import type { BrowseData, BrowseFamily } from "../lib/browse";
+import { packedVars } from "../lib/vars";
 import { selectVariant } from "./cards";
 
 type Key = "kind" | "price" | "tone";
@@ -10,20 +17,36 @@ interface State {
   sort: string;
 }
 
+function isBrowseData(v: unknown): v is BrowseData {
+  return typeof v === "object" && v !== null && "families" in v && Array.isArray(v.families) && "editors" in v && Array.isArray(v.editors);
+}
+
+let request: Promise<BrowseData | null> | undefined;
+function loadData(): Promise<BrowseData | null> {
+  request ??= fetch("/data/themes.json")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((json: unknown) => (isBrowseData(json) ? json : null))
+    .catch(() => null);
+  return request;
+}
+
 const root = document.querySelector<HTMLElement>("[data-browse]");
 
 if (root) {
+  const PAGE = Number(root.dataset.page ?? "48");
+  const editor = root.dataset.editor ?? "";
   const grid = root.querySelector<HTMLElement>("[data-grid]");
-  const cards = [...root.querySelectorAll<HTMLElement>("[data-grid] [data-card]")];
-  const allCards = [...root.querySelectorAll<HTMLElement>("[data-card]")];
+  const tpl = root.querySelector<HTMLTemplateElement>("template[data-card-tpl]");
   const featuredSection = root.querySelector<HTMLElement>("[data-featured-section]");
   const count = root.querySelector<HTMLElement>("[data-count]");
   const empty = root.querySelector<HTMLElement>("[data-empty]");
+  const more = root.querySelector<HTMLElement>("[data-more]");
   const sidebarReset = root.querySelector<HTMLElement>(".filters [data-reset]");
   const sortSelect = root.querySelector<HTMLSelectElement>("[data-sort]");
   const form = document.querySelector<HTMLFormElement>("[data-search-form]");
   const input = document.querySelector<HTMLInputElement>("#q");
-  const originalOrder = new Map(cards.map((c, i) => [c, i]));
+  const sideInput = root.querySelector<HTMLInputElement>("[data-side-search]");
+  const searchInputs = [input, sideInput].filter((i): i is HTMLInputElement => i !== null);
 
   const params = new URLSearchParams(location.search);
   const state: State = {
@@ -33,94 +56,221 @@ if (root) {
     tone: new Set((params.get("tone") ?? "").split(",").filter(Boolean)),
     sort: params.get("sort") ?? "popular",
   };
-
-  if (input) input.value = state.q;
+  for (const i of searchInputs) i.value = state.q;
   if (sortSelect) sortSelect.value = state.sort;
 
-  function looksOf(card: HTMLElement): { kind: string; tone: string }[] {
-    return (card.dataset.looks ?? "").split(" ").map((pair) => {
-      const [kind = "", tone = ""] = pair.split(":");
-      return { kind, tone };
-    });
+  let data: BrowseData | null = null;
+  let results: BrowseFamily[] = [];
+  let shown = PAGE;
+  /** Variants picked with a swatch, by family slug, so re-rendering keeps them. */
+  const picked = new Map<string, string>();
+  const haystacks = new WeakMap<BrowseFamily, string>();
+
+  const lookMatches = (kind: string, tone: string): boolean =>
+    (!state.kind || kind === state.kind) && (state.tone.size === 0 || state.tone.has(tone));
+  const filtersActive = (): boolean => state.q !== "" || state.kind !== "" || state.price !== "" || state.tone.size > 0;
+  const lookFiltering = (): boolean => state.kind !== "" || state.tone.size > 0;
+
+  function haystack(f: BrowseFamily): string {
+    let h = haystacks.get(f);
+    if (h === undefined) {
+      h = [f.n, f.a, f.t ?? "", ...f.v.map((v) => v[1])].join(" ").toLowerCase();
+      haystacks.set(f, h);
+    }
+    return h;
   }
 
-  function lookMatches(look: { kind: string; tone: string }): boolean {
-    if (state.kind && look.kind !== state.kind) return false;
-    if (state.tone.size > 0 && !state.tone.has(look.tone)) return false;
+  function priceOf(f: BrowseFamily): string {
+    return (editor && f.pe?.[editor]) || f.p;
+  }
+
+  function matches(f: BrowseFamily, editorIndex: number): boolean {
+    if (editorIndex >= 0 && !f.e.includes(editorIndex)) return false;
+    if (state.price) {
+      const p = priceOf(f);
+      if (p !== "freemium" && p !== state.price) return false;
+    }
+    if (!f.v.some((v) => lookMatches(v[2], v[3]))) return false;
+    if (state.q) {
+      const hay = haystack(f);
+      return state.q
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean)
+        .every((w) => hay.includes(w));
+    }
     return true;
   }
 
-  function priceMatches(card: HTMLElement): boolean {
-    const p = card.dataset.price;
-    if (!state.price) return true;
-    if (p === "freemium") return true;
-    return p === state.price;
+  /** The variant to show: the picked one if it fits the look filters, else the first that does. */
+  function variantIndex(f: BrowseFamily): number {
+    const fits = (i: number) => {
+      const v = f.v[i];
+      return v !== undefined && lookMatches(v[2], v[3]);
+    };
+    const pick = f.v.findIndex((v) => v[0] === picked.get(f.s));
+    if (pick >= 0 && fits(pick)) return pick;
+    if (!lookFiltering()) return f.d;
+    const first = f.v.findIndex((_, i) => fits(i));
+    return first >= 0 ? first : f.d;
   }
 
-  function queryMatches(card: HTMLElement): boolean {
-    if (!state.q) return true;
-    const hay = card.dataset.search ?? "";
-    return state.q
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean)
-      .every((word) => hay.includes(word));
+  const query = editor ? `?editor=${editor}` : "";
+  const href = (f: BrowseFamily, i: number): string => {
+    const v = f.v[i];
+    return (i === f.d || !v ? `/themes/${f.s}` : `/themes/${f.s}/${v[0]}`) + query;
+  };
+
+  function tag(text: string, cls: string): HTMLElement {
+    const el = document.createElement("span");
+    el.className = `tag ${cls}`;
+    el.textContent = text;
+    return el;
   }
 
-  /**
-   * Show the variant the user picked, as long as it fits the look filters; otherwise the
-   * first variant that does, or the default one when no look filter is set.
-   */
-  function pickVariant(card: HTMLElement): void {
+  function editorLabel(d: BrowseData, f: BrowseFamily): HTMLElement {
+    const list = f.e.map((i) => d.editors[i]).filter((e): e is BrowseData["editors"][number] => e !== undefined);
+    const ordered = [...list.filter((e) => e.id === editor), ...list.filter((e) => e.id !== editor)];
+    const short = ordered.slice(0, 3).map((e) => e.short);
+    const el = document.createElement("span");
+    el.className = "card-editors";
+    el.title = ordered.map((e) => e.name).join(", ");
+    el.textContent = short.join(" · ") + (ordered.length > 3 ? ` +${ordered.length - 3}` : "");
+    return el;
+  }
+
+  function buildCard(d: BrowseData, f: BrowseFamily): HTMLElement | null {
+    const card = tpl?.content.firstElementChild?.cloneNode(true);
+    if (!(card instanceof HTMLElement)) return null;
+    const current = variantIndex(f);
+    card.dataset.family = f.s;
+    delete card.dataset.picked;
+    const vars = packedVars(f.v[current]?.[4] ?? "");
+    const preview = card.querySelector<HTMLElement>("[data-preview]");
+    if (preview && vars) preview.setAttribute("style", vars);
+
+    const link = card.querySelector<HTMLAnchorElement>("[data-card-link]");
+    if (link) {
+      link.textContent = f.n;
+      link.href = href(f, current);
+    }
+    const sub = card.querySelector(".card-sub");
+    if (sub) sub.textContent = f.a;
+    const tags = card.querySelector(".card-tags");
+    if (tags) {
+      const price = priceOf(f);
+      tags.replaceChildren(
+        ...[
+          f.f ? tag("Featured", "tag-outline") : null,
+          price === "paid" ? tag("Paid", "tag-paid") : null,
+          price === "freemium" ? tag("Freemium", "tag-freemium") : null,
+        ].filter((t): t is HTMLElement => t !== null),
+      );
+    }
+
+    const foot = card.querySelector(".card-foot");
+    if (foot) {
+      let first: HTMLElement;
+      if (f.v.length > 1) {
+        const ul = document.createElement("ul");
+        ul.className = "swatches";
+        ul.setAttribute("aria-label", `${f.v.length} variants`);
+        // Long variant lists would overflow the card; the shown variant always stays visible.
+        const max = 6;
+        const order = f.v.map((_, i) => i);
+        const visible = f.v.length > max ? [current, ...order.filter((i) => i !== current)].slice(0, max) : order;
+        for (const i of visible) {
+          const v = f.v[i];
+          if (!v) continue;
+          const [slug, name, kind, tone, packed] = v;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "swatch";
+          b.title = name;
+          b.setAttribute("aria-label", `Preview ${name}`);
+          b.setAttribute("aria-pressed", String(i === current));
+          b.setAttribute("style", `--sw-bg:#${packed.slice(0, 6)};--sw-fg:#${packed.slice(17 * 6, 18 * 6)}`);
+          Object.assign(b.dataset, { swatch: "", href: href(f, i), variant: slug, kind, tone, c: packed });
+          if (i === f.d) b.dataset.default = "";
+          const li = document.createElement("li");
+          li.append(b);
+          ul.append(li);
+        }
+        if (f.v.length > visible.length) {
+          const li = document.createElement("li");
+          li.className = "swatch-more";
+          li.title = `${f.v.length} variants`;
+          li.textContent = `+${f.v.length - visible.length}`;
+          ul.append(li);
+        }
+        first = ul;
+      } else {
+        first = document.createElement("span");
+        first.className = "card-editors";
+        first.textContent = "1 variant";
+      }
+      foot.replaceChildren(first, editorLabel(d, f));
+    }
+    return card;
+  }
+
+  /** Server-rendered cards (featured ones, and the grid before the index loads). */
+  function pickDomVariant(card: HTMLElement): void {
     const swatches = [...card.querySelectorAll<HTMLElement>("[data-swatch]")];
     if (swatches.length === 0) return;
-    const fits = (s: HTMLElement): boolean => lookMatches({ kind: s.dataset.kind ?? "", tone: s.dataset.tone ?? "" });
-    const picked = swatches.find((s) => s.dataset.variant === card.dataset.picked);
-    const filtering = state.kind !== "" || state.tone.size > 0;
-    const pick =
-      picked && fits(picked)
-        ? picked
-        : filtering
-          ? swatches.find(fits)
-          : swatches.find((s) => s.dataset.default !== undefined) ?? swatches[0];
+    const fits = (s: HTMLElement) => lookMatches(s.dataset.kind ?? "", s.dataset.tone ?? "");
+    const user = swatches.find((s) => s.dataset.variant === card.dataset.picked);
+    const pick = user && fits(user) ? user : lookFiltering() ? swatches.find(fits) : (swatches.find((s) => s.dataset.default !== undefined) ?? swatches[0]);
     if (pick) selectVariant(card, pick);
   }
 
-  function filtersActive(): boolean {
-    return state.q !== "" || state.kind !== "" || state.price !== "" || state.tone.size > 0;
+  function renderGrid(): void {
+    if (!data || !grid) return;
+    const d = data;
+    const cards = results
+      .slice(0, shown)
+      .map((f) => buildCard(d, f))
+      .filter((c): c is HTMLElement => c !== null);
+    grid.replaceChildren(...cards);
+    if (more) more.hidden = results.length <= shown;
   }
 
   function apply(): void {
-    let visible = 0;
-    for (const card of cards) {
-      const show = queryMatches(card) && priceMatches(card) && looksOf(card).some(lookMatches);
-      card.hidden = !show;
-      if (show) visible++;
+    if (data) {
+      const editorIndex = editor ? data.editors.findIndex((e) => e.id === editor) : -1;
+      results = data.families.filter((f) => matches(f, editorIndex));
+      if (state.sort === "name") results = [...results].sort((a, b) => a.n.localeCompare(b.n));
+      shown = PAGE;
+      renderGrid();
+      if (count) count.textContent = `${results.length} ${results.length === 1 ? "theme" : "themes"}`;
+      if (empty) empty.hidden = results.length > 0;
     }
-    for (const card of allCards) pickVariant(card);
-
-    if (grid) {
-      const sorted = [...cards].sort((a, b) => {
-        if (state.sort === "name") return (a.dataset.name ?? "").localeCompare(b.dataset.name ?? "");
-        return (originalOrder.get(a) ?? 0) - (originalOrder.get(b) ?? 0);
-      });
-      for (const card of sorted) grid.append(card);
-    }
+    for (const card of featuredSection?.querySelectorAll<HTMLElement>("[data-card]") ?? []) pickDomVariant(card);
 
     const active = filtersActive();
     if (featuredSection) featuredSection.hidden = active;
-    if (count) count.textContent = `${visible} ${visible === 1 ? "theme" : "themes"}`;
-    if (empty) empty.hidden = visible > 0;
     if (sidebarReset) sidebarReset.hidden = !active;
-
     for (const button of root?.querySelectorAll<HTMLButtonElement>("[data-filter]") ?? []) {
       const key = button.dataset.filter;
       const value = button.dataset.value ?? "";
       const pressed = key === "tone" ? state.tone.has(value) : key === "kind" ? state.kind === value : state.price === value;
       button.setAttribute("aria-pressed", String(pressed));
     }
-
     syncUrl();
+  }
+
+  /** Apply now for the controls, and again once the index is there. */
+  function update(): void {
+    apply();
+    if (!data) {
+      root?.setAttribute("aria-busy", "true");
+      void loadData().then((d) => {
+        root?.removeAttribute("aria-busy");
+        if (!d || data) return;
+        data = d;
+        apply();
+      });
+    }
   }
 
   function queryString(): string {
@@ -140,11 +290,15 @@ if (root) {
     for (const link of root?.querySelectorAll<HTMLAnchorElement>("[data-keep-query]") ?? []) {
       const url = new URL(link.href);
       const keep = new URLSearchParams(qs);
-      keep.delete("q");
       url.search = keep.toString();
       link.href = url.toString();
     }
   }
+
+  root.addEventListener("variant-picked", (e) => {
+    const card = e.target;
+    if (card instanceof HTMLElement && card.dataset.family) picked.set(card.dataset.family, card.dataset.picked ?? "");
+  });
 
   root.addEventListener("click", (e) => {
     const target = e.target;
@@ -162,7 +316,7 @@ if (root) {
       } else if (key === "price") {
         state.price = value;
       }
-      apply();
+      update();
       return;
     }
 
@@ -171,8 +325,25 @@ if (root) {
       state.kind = "";
       state.price = "";
       state.tone.clear();
-      if (input) input.value = "";
-      apply();
+      for (const i of searchInputs) i.value = "";
+      update();
+      return;
+    }
+
+    if (target.closest("[data-more-button]")) {
+      if (data) {
+        shown += PAGE * 2;
+        renderGrid();
+      } else {
+        // The first cards are already on the page; show the next ones once the index is in.
+        void loadData().then((d) => {
+          if (!d || data) return;
+          data = d;
+          apply();
+          shown = PAGE * 3;
+          renderGrid();
+        });
+      }
       return;
     }
 
@@ -187,15 +358,19 @@ if (root) {
 
   sortSelect?.addEventListener("change", () => {
     state.sort = sortSelect.value;
-    apply();
+    update();
   });
 
   form?.addEventListener("submit", (e) => e.preventDefault());
-  input?.addEventListener("input", () => {
-    state.q = input.value.trim();
-    apply();
-  });
+  // The header and sidebar search boxes filter the same list and mirror each other.
+  for (const i of searchInputs) {
+    i.addEventListener("focus", () => void loadData(), { once: true });
+    i.addEventListener("input", () => {
+      for (const other of searchInputs) if (other !== i) other.value = i.value;
+      state.q = i.value.trim();
+      update();
+    });
+  }
 
-  apply();
+  if (filtersActive() || state.sort !== "popular") update();
 }
-export {};

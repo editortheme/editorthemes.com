@@ -1,49 +1,20 @@
 import type { Editor, EditorId, Family, Port, Variant } from "../lib/types";
 import { editors } from "./editors";
-import ayu from "./themes/ayu";
-import catppuccin from "./themes/catppuccin";
-import {
-  bluloco,
-  cobalt2,
-  helixDefault,
-  horizon,
-  modus,
-  moonfly,
-  moonlight,
-  nightfly,
-  oxocarbon,
-  panda,
-  poimandres,
-  shadesOfPurple,
-  sonokai,
-  synthwave,
-  tomorrow,
-  vesper,
-  zenburn,
-} from "./themes/community";
-import dracula from "./themes/dracula";
-import draculaPro from "./themes/dracula-pro";
-import { jetbrainsDefaults, mariana, vscodeDefaults, xcodeDefaults } from "./themes/editor-defaults";
-import everforest from "./themes/everforest";
-import github from "./themes/github";
-import gruvbox from "./themes/gruvbox";
-import kanagawa from "./themes/kanagawa";
-import material from "./themes/material";
-import monokaiPro from "./themes/monokai-pro";
-import nightOwl from "./themes/night-owl";
-import nightfox from "./themes/nightfox";
-import nord from "./themes/nord";
-import one from "./themes/one";
-import rosePine from "./themes/rose-pine";
-import solarized from "./themes/solarized";
-import tokyoNight from "./themes/tokyo-night";
+import { curatedPatches, generatedFamilies } from "./generated";
+import { curated } from "./curated";
 
-const all: Family[] = [
-  catppuccin, tokyoNight, rosePine, gruvbox, kanagawa, nightfox, github, ayu, dracula, draculaPro, nord, one, solarized,
-  everforest, nightOwl, monokaiPro, material, jetbrainsDefaults, vscodeDefaults, xcodeDefaults, mariana, synthwave,
-  shadesOfPurple, cobalt2, oxocarbon, poimandres, vesper, horizon, zenburn, tomorrow, sonokai, nightfly, moonfly,
-  moonlight, bluloco, panda, helixDefault, modus,
-];
+const all: Family[] = [...curated];
+
+// Hand-curated families take priority; marketplace data adds real popularity and missing ports.
+const patches = curatedPatches();
+for (const f of all) {
+  const patch = patches.get(f.slug);
+  if (!patch) continue;
+  if (patch.popularity) f.popularity = patch.popularity;
+  const covered = new Set(f.ports.map((p) => p.editor));
+  f.ports.push(...patch.ports.filter((p) => !covered.has(p.editor)));
+}
+all.push(...generatedFamilies(new Set(all.map((f) => f.slug))));
 
 const families = [...all].sort((a, b) => b.popularity - a.popularity || a.name.localeCompare(b.name));
 const bySlug = new Map<string, Family>();
@@ -93,6 +64,24 @@ export function featuredFamilies(): Family[] {
   return families
     .filter((f) => f.featured)
     .sort((a, b) => (b.featured?.since ?? "").localeCompare(a.featured?.since ?? "") || b.popularity - a.popularity);
+}
+
+/** The part of a variant's name that tells it apart: "Storm" for "Tokyo Night Storm"; empty when it is just the family name. */
+export function variantSuffix(family: Family, variant: Variant): string {
+  const name = variant.name.trim();
+  const lower = name.toLowerCase();
+  const familyLower = family.name.toLowerCase();
+  // "Absolutely" in "Absolutely Theme" adds nothing.
+  if (lower === familyLower || familyLower.startsWith(`${lower} `)) return "";
+  if (!lower.startsWith(`${familyLower} `)) return name;
+  const rest = name.slice(family.name.length).replace(/^[\s:–—-]+/, "");
+  return /^\(.+\)$/.test(rest) ? rest.slice(1, -1) : rest;
+}
+
+/** Family and variant name together, without repeating the family name. */
+export function fullName(family: Family, variant: Variant): string {
+  const suffix = variantSuffix(family, variant);
+  return suffix ? `${family.name} ${suffix}` : family.name;
 }
 
 export function variantUrl(family: Family, variant: Variant): string {

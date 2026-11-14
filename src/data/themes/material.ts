@@ -52,9 +52,13 @@ export default defineFamily({
     },
   ],
   ports: [
-    vscode("Equinusocio.vsc-material-theme"),
-    jetbrains("Material Theme UI", { official: true, url: "https://plugins.jetbrains.com/plugin/8006-material-theme-ui" }),
-    sublime("Material Theme"),
+    vscode("Equinusocio.vsc-material-theme", { pricing: { model: "free" } }),
+    jetbrains("Material Theme UI", {
+      official: true,
+      url: "https://plugins.jetbrains.com/plugin/8006-material-theme-ui",
+      pricing: { model: "freemium", note: "Free, premium UI features from $15/year", url: "https://plugins.jetbrains.com/plugin/8006-material-theme-ui/pricing" },
+    }),
+    sublime("Material Theme", { pricing: { model: "free" } }),
     zed("Material Theme", { pricing: { model: "free" } }),
     neovim("marko-cerovac/material.nvim", "material", undefined, { pricing: { model: "free" } }),
     helix({ ocean: "material_oceanic", "deep-ocean": "material_deep_ocean", darker: "material_darker", palenight: "material_palenight" }, { pricing: { model: "free" } }),

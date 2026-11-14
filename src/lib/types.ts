@@ -107,7 +107,7 @@ export interface Family {
   homepage?: string;
   license?: string;
   tags: string[];
-  /** Relative popularity, higher first. Placeholder until real install counts are aggregated. */
+  /** Installs and downloads across marketplaces (GitHub stars weighted up); higher first. */
   popularity: number;
   pricing: Pricing;
   featured?: Featured;

@@ -1,3 +1,4 @@
+import { fullName } from "../data";
 import type { Editor, Family, Variant } from "./types";
 
 function list(names: string[]): string {
@@ -6,7 +7,7 @@ function list(names: string[]): string {
 }
 
 export function detailMeta(family: Family, variant: Variant, editors: Editor[]): { title: string; description: string } {
-  const name = variant.name === family.name ? family.name : `${family.name} ${variant.name}`;
+  const name = fullName(family, variant);
   const where = list(editors.map((e) => e.shortName));
   return {
     title: `${name} theme`,

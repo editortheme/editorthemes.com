@@ -1,0 +1,447 @@
+{
+ "catppuccin": {
+  "popularity": 4317028,
+  "ports": []
+ },
+ "tokyo-night": {
+  "popularity": 4312213,
+  "ports": []
+ },
+ "rose-pine": {
+  "popularity": 775475,
+  "ports": []
+ },
+ "gruvbox": {
+  "popularity": 2385785,
+  "ports": []
+ },
+ "kanagawa": {
+  "popularity": 1048451,
+  "ports": [
+   {
+    "editor": "jetbrains",
+    "kind": "plugin",
+    "id": "19539",
+    "searchName": "Kanagawa Theme",
+    "url": "https://plugins.jetbrains.com/plugin/19539-kanagawa-theme",
+    "activate": "Kanagawa Theme",
+    "variantNames": {
+     "wave": "Kanagawa Theme"
+    }
+   }
+  ]
+ },
+ "nightfox": {
+  "popularity": 621471,
+  "ports": [
+   {
+    "editor": "zed",
+    "kind": "extension",
+    "id": "nvim-nightfox",
+    "searchName": "Nightfox",
+    "url": "https://zed.dev/extensions/nvim-nightfox",
+    "activate": "Nightfox - opaque",
+    "variantNames": {
+     "nightfox": "Nightfox - opaque",
+     "dayfox": "Dayfox - opaque",
+     "dawnfox": "Dawnfox - opaque",
+     "duskfox": "Duskfox - opaque",
+     "nordfox": "Nordfox - opaque",
+     "terafox": "Terafox - opaque",
+     "carbonfox": "Carbonfox - opaque"
+    }
+   },
+   {
+    "editor": "jetbrains",
+    "kind": "plugin",
+    "id": "30215",
+    "searchName": "Nightfox Theme",
+    "url": "https://plugins.jetbrains.com/plugin/30215-nightfox-theme",
+    "activate": "Nightfox",
+    "variantNames": {
+     "nightfox": "Nightfox",
+     "dayfox": "Dayfox",
+     "dawnfox": "Dawnfox",
+     "duskfox": "Duskfox",
+     "nordfox": "Nordfox",
+     "terafox": "Terafox",
+     "carbonfox": "Carbonfox"
+    }
+   }
+  ]
+ },
+ "github": {
+  "popularity": 21710570,
+  "ports": [
+   {
+    "editor": "vim",
+    "kind": "repo",
+    "id": "cormacrelf/vim-colors-github",
+    "activate": "github",
+    "variantNames": {
+     "light": "github"
+    }
+   }
+  ]
+ },
+ "ayu": {
+  "popularity": 5441592,
+  "ports": []
+ },
+ "dracula": {
+  "popularity": 14007792,
+  "ports": []
+ },
+ "nord": {
+  "popularity": 2107769,
+  "ports": []
+ },
+ "solarized": {
+  "popularity": 629472,
+  "ports": []
+ },
+ "everforest": {
+  "popularity": 249711,
+  "ports": []
+ },
+ "night-owl": {
+  "popularity": 3933119,
+  "ports": [
+   {
+    "editor": "zed",
+    "kind": "extension",
+    "id": "night-owlz",
+    "searchName": "Night Owl Theme",
+    "url": "https://zed.dev/extensions/night-owlz",
+    "activate": "Night Owl Light",
+    "variantNames": {
+     "light-owl": "Night Owl Light"
+    }
+   },
+   {
+    "editor": "sublime",
+    "kind": "package",
+    "id": "Night Owl",
+    "searchName": "Night Owl",
+    "url": "https://packagecontrol.io/packages/Night%20Owl",
+    "activate": "Night owl - light",
+    "variantNames": {
+     "light-owl": "Night owl - light",
+     "night-owl": "Night owl"
+    }
+   }
+  ]
+ },
+ "monokai-pro": {
+  "popularity": 5803120,
+  "ports": []
+ },
+ "material": {
+  "popularity": 12862185,
+  "ports": []
+ },
+ "jetbrains-defaults": {
+  "popularity": 10629,
+  "ports": []
+ },
+ "vscode-defaults": {
+  "popularity": 7394,
+  "ports": []
+ },
+ "xcode-defaults": {
+  "popularity": 145013,
+  "ports": []
+ },
+ "mariana": {
+  "popularity": 114958,
+  "ports": [
+   {
+    "editor": "zed",
+    "kind": "extension",
+    "id": "sublime-mariana-theme",
+    "searchName": "Sublime Mariana Theme",
+    "url": "https://zed.dev/extensions/sublime-mariana-theme",
+    "activate": "Sublime Mariana",
+    "variantNames": {
+     "mariana": "Sublime Mariana"
+    }
+   }
+  ]
+ },
+ "synthwave-84": {
+  "popularity": 2659638,
+  "ports": [
+   {
+    "editor": "sublime",
+    "kind": "package",
+    "id": "SynthWave 84 - Color Scheme",
+    "searchName": "SynthWave 84 - Color Scheme",
+    "url": "https://packagecontrol.io/packages/SynthWave%2084%20-%20Color%20Scheme",
+    "activate": "SynthWave 84"
+   }
+  ]
+ },
+ "shades-of-purple": {
+  "popularity": 2391741,
+  "ports": [
+   {
+    "editor": "zed",
+    "kind": "extension",
+    "id": "shades-of-purple-theme",
+    "searchName": "Shades of Purple Theme",
+    "url": "https://zed.dev/extensions/shades-of-purple-theme",
+    "activate": "Shades Of Purple (Super Dark)",
+    "variantNames": {
+     "shades-of-purple": "Shades Of Purple (Super Dark)"
+    }
+   }
+  ]
+ },
+ "cobalt2": {
+  "popularity": 2239794,
+  "ports": [
+   {
+    "editor": "sublime",
+    "kind": "package",
+    "id": "Theme - Cobalt2",
+    "searchName": "Theme - Cobalt2",
+    "url": "https://packagecontrol.io/packages/Theme%20-%20Cobalt2",
+    "activate": "cobalt2"
+   }
+  ]
+ },
+ "oxocarbon": {
+  "popularity": 173085,
+  "ports": []
+ },
+ "poimandres": {
+  "popularity": 222497,
+  "ports": [
+   {
+    "editor": "jetbrains",
+    "kind": "plugin",
+    "id": "21121",
+    "searchName": "Poimandres Theme",
+    "url": "https://plugins.jetbrains.com/plugin/21121-poimandres-theme",
+    "activate": "Poimandres"
+   }
+  ]
+ },
+ "vesper": {
+  "popularity": 145154,
+  "ports": [
+   {
+    "editor": "helix",
+    "kind": "builtin",
+    "activate": "vesper",
+    "variantNames": {
+     "vesper": "vesper"
+    }
+   }
+  ]
+ },
+ "horizon": {
+  "popularity": 214396,
+  "ports": [
+   {
+    "editor": "vim",
+    "kind": "repo",
+    "id": "ntk148v/vim-horizon",
+    "activate": "horizon",
+    "variantNames": {
+     "horizon": "horizon"
+    }
+   },
+   {
+    "editor": "jetbrains",
+    "kind": "plugin",
+    "id": "20547",
+    "searchName": "Horizon",
+    "url": "https://plugins.jetbrains.com/plugin/20547-horizon",
+    "activate": "Horizon",
+    "variantNames": {
+     "horizon": "Horizon"
+    }
+   },
+   {
+    "editor": "zed",
+    "kind": "extension",
+    "id": "horizon-theme",
+    "searchName": "Horizon Theme",
+    "url": "https://zed.dev/extensions/horizon-theme",
+    "activate": "Horizon",
+    "variantNames": {
+     "horizon": "Horizon"
+    }
+   }
+  ]
+ },
+ "zenburn": {
+  "popularity": 170646,
+  "ports": [
+   {
+    "editor": "jetbrains",
+    "kind": "plugin",
+    "id": "17938",
+    "searchName": "Zenburn",
+    "url": "https://plugins.jetbrains.com/plugin/17938-zenburn",
+    "activate": "Zenburn",
+    "variantNames": {
+     "zenburn": "Zenburn"
+    }
+   }
+  ]
+ },
+ "tomorrow": {
+  "popularity": 470804,
+  "ports": [
+   {
+    "editor": "zed",
+    "kind": "extension",
+    "id": "tomorrow-theme",
+    "searchName": "Tomorrow Theme",
+    "url": "https://zed.dev/extensions/tomorrow-theme",
+    "activate": "Tomorrow Night",
+    "variantNames": {
+     "night": "Tomorrow Night",
+     "tomorrow": "Tomorrow",
+     "night-blue": "Tomorrow Night Blue",
+     "night-bright": "Tomorrow at Midnight"
+    }
+   },
+   {
+    "editor": "jetbrains",
+    "kind": "plugin",
+    "id": "16496",
+    "searchName": "Tomorrow Night Theme",
+    "url": "https://plugins.jetbrains.com/plugin/16496-tomorrow-night-theme",
+    "activate": "Tomorrow Night"
+   }
+  ]
+ },
+ "sonokai": {
+  "popularity": 51424,
+  "ports": [
+   {
+    "editor": "zed",
+    "kind": "extension",
+    "id": "sonokai",
+    "searchName": "Sonokai",
+    "url": "https://zed.dev/extensions/sonokai",
+    "activate": "Sonokai",
+    "variantNames": {
+     "default": "Sonokai",
+     "maia": "Sonokai Maia",
+     "shusia": "Sonokai Shusia",
+     "espresso": "Sonokai Espresso"
+    }
+   }
+  ]
+ },
+ "nightfly": {
+  "popularity": 94200,
+  "ports": []
+ },
+ "moonfly": {
+  "popularity": 135800,
+  "ports": []
+ },
+ "moonlight": {
+  "popularity": 351323,
+  "ports": [
+   {
+    "editor": "zed",
+    "kind": "extension",
+    "id": "moonlight",
+    "searchName": "Moonlight",
+    "url": "https://zed.dev/extensions/moonlight",
+    "activate": "Moonlight",
+    "variantNames": {
+     "moonlight-ii": "Moonlight"
+    }
+   },
+   {
+    "editor": "sublime",
+    "kind": "package",
+    "id": "Moonlight",
+    "searchName": "Moonlight",
+    "url": "https://packagecontrol.io/packages/Moonlight",
+    "activate": "Moonlight",
+    "variantNames": {
+     "moonlight-ii": "Moonlight"
+    }
+   }
+  ]
+ },
+ "bluloco": {
+  "popularity": 1115392,
+  "ports": [
+   {
+    "editor": "zed",
+    "kind": "extension",
+    "id": "bluloco-theme",
+    "searchName": "Bluloco Theme",
+    "url": "https://zed.dev/extensions/bluloco-theme",
+    "activate": "Bluloco Dark",
+    "variantNames": {
+     "dark": "Bluloco Dark",
+     "light": "Bluloco Light"
+    }
+   }
+  ]
+ },
+ "panda": {
+  "popularity": 1370282,
+  "ports": [
+   {
+    "editor": "zed",
+    "kind": "extension",
+    "id": "panda-theme",
+    "searchName": "Panda Theme",
+    "url": "https://zed.dev/extensions/panda-theme",
+    "activate": "Panda"
+   },
+   {
+    "editor": "sublime",
+    "kind": "package",
+    "id": "Panda Syntax Sublime",
+    "searchName": "Panda Syntax Sublime",
+    "url": "https://packagecontrol.io/packages/Panda%20Syntax%20Sublime",
+    "activate": "Sublime Panda Syntax"
+   }
+  ]
+ },
+ "helix-default": {
+  "popularity": 0,
+  "ports": []
+ },
+ "modus": {
+  "popularity": 89871,
+  "ports": [
+   {
+    "editor": "zed",
+    "kind": "extension",
+    "id": "modus-themes",
+    "searchName": "Modus Themes",
+    "url": "https://zed.dev/extensions/modus-themes",
+    "activate": "Modus Operandi",
+    "variantNames": {
+     "operandi": "Modus Operandi",
+     "vivendi": "Modus Vivendi"
+    }
+   },
+   {
+    "editor": "jetbrains",
+    "kind": "plugin",
+    "id": "27959",
+    "searchName": "Modus Themes",
+    "url": "https://plugins.jetbrains.com/plugin/27959-modus-themes",
+    "activate": "modus-operandi",
+    "variantNames": {
+     "operandi": "modus-operandi",
+     "vivendi": "modus-vivendi"
+    }
+   }
+  ]
+ }
+}

@@ -24,8 +24,13 @@
   display: none;
 }
 
+/* Pushes the rest of a bar to the right; .push-down does the same in a vertical column. */
 .mk .push {
   margin-left: auto;
+}
+
+.mk .push-down {
+  margin-top: auto;
 }
 
 .mk .dim,
@@ -341,10 +346,6 @@
   box-shadow: inset 2px 0 0 var(--e-accent);
 }
 
-.vs-activity .push {
-  margin-top: auto;
-}
-
 .vs-activity b {
   position: absolute;
   right: 8px;
@@ -492,10 +493,6 @@
 .jb-stripe .on {
   background: var(--e-sel);
   color: var(--e-fg);
-}
-
-.jb-stripe .push {
-  margin-top: auto;
 }
 
 .jb-side {

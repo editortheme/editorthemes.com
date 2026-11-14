@@ -177,6 +177,6 @@ export function installInfo(family: Family, variant: Variant, port: Port): Insta
 
 export function priceLabel(p: Pricing): string {
   if (p.model === "free") return "Free";
-  if (p.model === "paid") return `Paid, ${p.price}`;
+  if (p.model === "paid") return p.price === "Paid" ? "Paid" : `Paid, ${p.price}`;
   return "Freemium";
 }

@@ -29,8 +29,31 @@ if (root) {
     for (const el of root?.querySelectorAll<HTMLElement>(selector) ?? []) el.textContent = value;
   }
 
+  let morePanes: Promise<void> | undefined;
+  /** Pages ship the TypeScript sample only; the other languages come from one shared fragment. */
+  function loadPanes(): Promise<void> {
+    morePanes ??= fetch("/data/panes")
+      .then((r) => (r.ok ? r.text() : ""))
+      .then((html) => {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        for (const pane of doc.querySelectorAll<HTMLElement>("[data-panes] > [data-lang]")) {
+          if (panes?.querySelector(`[data-lang="${pane.dataset.lang}"]`)) continue;
+          pane.hidden = true;
+          panes?.append(document.importNode(pane, true));
+        }
+      })
+      .catch(() => undefined);
+    return morePanes;
+  }
+
   function setLang(lang: string): void {
     const pane = panes?.querySelector<HTMLElement>(`[data-lang="${lang}"]`);
+    if (panes && !pane) {
+      void loadPanes().then(() => {
+        if (panes.querySelector(`[data-lang="${lang}"]`)) setLang(lang);
+      });
+      return;
+    }
     if (!panes || !pane) return;
     for (const p of panes.querySelectorAll<HTMLElement>("[data-lang]")) p.hidden = p !== pane;
     for (const t of langTabs) t.setAttribute("aria-selected", String(t.dataset.langTab === lang));
@@ -63,6 +86,11 @@ if (root) {
       const on = m.dataset.mockup === id;
       m.hidden = !on;
       if (on && panes) m.querySelector("[data-code-slot]")?.append(panes);
+    }
+
+    // Prices and buy buttons that only apply to some editors.
+    for (const el of root?.querySelectorAll<HTMLElement>("[data-for-editor]") ?? []) {
+      el.hidden = !(el.dataset.forEditor ?? "").split(" ").includes(id);
     }
 
     let installName = "";
@@ -103,6 +131,8 @@ if (root) {
     history.replaceState(null, "", url.pathname + url.search);
     if (remember) store(STORE_EDITOR, id);
   }
+
+  for (const t of langTabs) t.addEventListener("pointerenter", () => void loadPanes(), { once: true });
 
   root.addEventListener("click", (e) => {
     const target = e.target;

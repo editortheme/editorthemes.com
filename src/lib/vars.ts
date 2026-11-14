@@ -1,8 +1,31 @@
 import { mix, readableOn } from "./color";
-import type { Variant } from "./types";
+import type { SyntaxColors, UiColors, Variant } from "./types";
+
+const UI: (keyof UiColors)[] = ["bg", "sidebar", "panel", "fg", "muted", "border", "selection", "line", "cursor", "accent", "red", "green", "yellow", "blue", "magenta", "cyan"];
+const SYNTAX: (keyof SyntaxColors)[] = ["comment", "keyword", "string", "number", "function", "type", "variable", "constant", "operator", "tag", "attribute", "punctuation"];
+
+/** All colors of a variant as one string of 28 six-digit hex values, for data attributes and JSON. */
+export function packColors(v: Variant): string {
+  return [...UI.map((k) => v.ui[k]), ...SYNTAX.map((k) => v.syntax[k])].map((c) => c.slice(1, 7)).join("");
+}
+
+/** Inverse of `packColors`; returns null for malformed input. */
+export function unpackColors(packed: string): { ui: UiColors; syntax: SyntaxColors } | null {
+  if (!/^[0-9a-f]{168}$/i.test(packed)) return null;
+  const at = (i: number) => `#${packed.slice(i * 6, i * 6 + 6)}`;
+  const ui: Partial<UiColors> = {};
+  const syntax: Partial<SyntaxColors> = {};
+  UI.forEach((k, i) => (ui[k] = at(i)));
+  SYNTAX.forEach((k, i) => (syntax[k] = at(UI.length + i)));
+  return isComplete(ui, UI) && isComplete(syntax, SYNTAX) ? { ui, syntax } : null;
+}
+
+function isComplete<T extends object>(obj: Partial<T>, keys: (keyof T)[]): obj is T {
+  return keys.every((k) => typeof obj[k] === "string");
+}
 
 /** CSS custom properties that paint a preview or mockup in a variant's colors. */
-export function themeVars(v: Variant): string {
+export function themeVars(v: { ui: UiColors; syntax: SyntaxColors }): string {
   const { ui, syntax: s } = v;
   const vars: Record<string, string> = {
     "--e-bg": ui.bg,
@@ -40,6 +63,12 @@ export function themeVars(v: Variant): string {
   return Object.entries(vars)
     .map(([k, val]) => `${k}:${val}`)
     .join(";");
+}
+
+/** `themeVars` for a packed color string. */
+export function packedVars(packed: string): string | null {
+  const colors = unpackColors(packed);
+  return colors ? themeVars(colors) : null;
 }
 
 /** A few representative colors for small swatch strips. */

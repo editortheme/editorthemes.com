@@ -2,9 +2,10 @@
  * Variant swatches on theme cards. Hovering a swatch previews that variant; clicking it
  * makes it the card's variant, so the preview stays and the card links to it.
  */
+import { packedVars } from "../lib/vars";
 
 function preview(card: HTMLElement, swatch: HTMLElement): void {
-  const vars = swatch.dataset.vars;
+  const vars = packedVars(swatch.dataset.c ?? "");
   if (!vars) return;
   // Featured cards carry the theme's colors on the card itself as well as on the preview.
   const targets = [...card.querySelectorAll<HTMLElement>("[data-preview]")];
@@ -23,7 +24,10 @@ export function selectVariant(card: HTMLElement, swatch: HTMLElement, byUser = f
     link.href = url.pathname + url.search;
   }
   for (const s of card.querySelectorAll("[data-swatch]")) s.setAttribute("aria-pressed", String(s === swatch));
-  if (byUser) card.dataset.picked = swatch.dataset.variant ?? "";
+  if (byUser) {
+    card.dataset.picked = swatch.dataset.variant ?? "";
+    card.dispatchEvent(new CustomEvent("variant-picked", { bubbles: true }));
+  }
 }
 
 function swatchOf(target: EventTarget | null): { swatch: HTMLElement; card: HTMLElement } | null {
@@ -49,5 +53,3 @@ document.addEventListener("pointerout", (e) => {
   const current = hit.card.querySelector<HTMLElement>('[data-swatch][aria-pressed="true"]');
   if (current) preview(hit.card, current);
 });
-
-export {};

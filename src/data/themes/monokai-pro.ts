@@ -79,7 +79,11 @@ export default defineFamily({
   ],
   ports: [
     vscode("monokai.theme-monokai-pro-vscode", { official: true }),
-    jetbrains("Monokai Pro Theme", { official: true }),
+    // JetBrains sells it through its own marketplace, in dollars; a $10/year subscription plugin also exists.
+    jetbrains("Monokai Pro Theme", {
+      official: true,
+      pricing: { model: "paid", price: "$29", url: "https://plugins.jetbrains.com/plugin/28734-monokai-pro-lifetime/pricing" },
+    }),
     sublime("Theme - Monokai Pro", { official: true }),
     zed("Monokai Pro", { pricing: { model: "free" } }),
     neovim("loctvl842/monokai-pro.nvim", "monokai-pro", {
