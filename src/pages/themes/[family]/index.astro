@@ -1,0 +1,22 @@
+---
+import type { GetStaticPaths } from "astro";
+import ThemeDetail from "../../../components/ThemeDetail.astro";
+import Base from "../../../layouts/Base.astro";
+import { defaultVariant, editorsFor, getFamilies } from "../../../data";
+import { detailMeta } from "../../../lib/meta";
+import type { Family } from "../../../lib/types";
+
+export const getStaticPaths = (() => getFamilies().map((family) => ({ params: { family: family.slug }, props: { family } }))) satisfies GetStaticPaths;
+
+interface Props {
+  family: Family;
+}
+
+const { family } = Astro.props;
+const variant = defaultVariant(family);
+const meta = detailMeta(family, variant, editorsFor(family));
+---
+
+<Base title={meta.title} description={meta.description}>
+  <ThemeDetail family={family} variant={variant} />
+</Base>

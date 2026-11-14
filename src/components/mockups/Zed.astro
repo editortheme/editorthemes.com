@@ -1,0 +1,46 @@
+---
+import { getSnippet } from "../../lib/snippets";
+import { cursorPosition } from "../../lib/highlight";
+import FileTree from "./FileTree.astro";
+import Icon from "./Icon.astro";
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const s = getSnippet(lang);
+const pos = cursorPosition(lang);
+const second = s.files.find((f) => f !== s.filename);
+---
+
+<div class="mk mk-zed">
+  <div class="zed-title">
+    <span class="lights"><i></i><i></i><i></i></span>
+    <span class="zed-proj">editorthemes</span>
+    <span class="dim"><Icon name="branch" size={13} /> main</span>
+    <span class="push"><Icon name="account" size={16} /></span>
+  </div>
+  <div class="zed-main">
+    <aside class="mk-side zed-side">
+      <FileTree lang={lang} open="⌄" closed="›" />
+    </aside>
+    <div class="mk-editor">
+      <div class="mk-tabs">
+        <span class="mk-tab on"><span data-fname>{s.filename}</span><span class="mod-dot"></span></span>
+        <span class="mk-tab"><span data-fname2>{second}</span></span>
+      </div>
+      <div class="mk-crumbs">src/<span data-fname>{s.filename}</span></div>
+      <div class="mk-slot" data-code-slot><slot /></div>
+    </div>
+  </div>
+  <div class="zed-status">
+    <span><Icon name="list" size={14} /></span>
+    <span><Icon name="git" size={14} /></span>
+    <span><Icon name="error" size={14} /> 1</span>
+    <span><Icon name="warning" size={14} /> 0</span>
+    <span class="push"><span data-ln>{pos.line}</span>:<span data-col>{pos.col}</span></span>
+    <span data-langname>{s.label}</span>
+    <span><Icon name="sparkle" size={14} /></span>
+  </div>
+</div>

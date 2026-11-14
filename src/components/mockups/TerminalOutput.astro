@@ -1,0 +1,15 @@
+---
+interface Props {
+  prompt?: string;
+}
+const { prompt = "~/editorthemes" } = Astro.props;
+---
+
+<div class="tout" aria-hidden="true">
+  <div><span class="a-blue">{prompt}</span> <span class="a-magenta">main*</span> <span class="a-green">❯</span> pnpm test</div>
+  <div>&nbsp;<span class="a-green">✓</span> src/loader.test.ts <span class="a-dim">(4 tests) 12ms</span></div>
+  <div>&nbsp;<span class="a-red">✗</span> src/registry.test.ts <span class="a-dim">›</span> registers a default theme</div>
+  <div>&nbsp;&nbsp;&nbsp;<span class="a-red">AssertionError:</span> expected <span class="a-green">2</span> to be <span class="a-red">1</span></div>
+  <div>&nbsp;<span class="a-dim">Tests</span> <span class="a-red">1 failed</span> <span class="a-dim">|</span> <span class="a-green">4 passed</span> <span class="a-dim">(5)</span></div>
+  <div><span class="a-blue">{prompt}</span> <span class="a-magenta">main*</span> <span class="a-green">❯</span> <span class="a-cursor"></span></div>
+</div>

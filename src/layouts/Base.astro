@@ -1,0 +1,75 @@
+---
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "@fontsource/jetbrains-mono/latin-400-italic.css";
+import "../styles/global.css";
+import { getFamilies } from "../data";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Where the search box submits. Pages with a theme grid filter in place instead. */
+  searchAction?: string;
+  nav?: "themes" | "editors";
+}
+
+const { title, description, searchAction = "/", nav } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = title === "editorthemes" ? "editorthemes: color themes for every editor" : `${title} · editorthemes`;
+const themeCount = getFamilies().length;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="color-scheme" content="light dark" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="wordmark" href="/" aria-label="editorthemes home">
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <rect x="0.75" y="0.75" width="20.5" height="20.5" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+            <rect x="5" y="6" width="8" height="2" rx="1" fill="currentColor"></rect>
+            <rect x="7.5" y="10" width="9.5" height="2" rx="1" fill="currentColor" opacity="0.55"></rect>
+            <rect x="7.5" y="14" width="5" height="2" rx="1" fill="currentColor" opacity="0.55"></rect>
+          </svg>
+          editorthemes
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="/" aria-current={nav === "themes" ? "page" : undefined}>Themes</a>
+          <a href="/editors" aria-current={nav === "editors" ? "page" : undefined}>Editors</a>
+        </nav>
+        <form class="search" role="search" action={searchAction} method="get" data-search-form>
+          <label class="visually-hidden" for="q">Search themes</label>
+          <input id="q" name="q" type="search" placeholder={`Search ${themeCount} themes`} autocomplete="off" spellcheck="false" />
+          <kbd aria-hidden="true">/</kbd>
+        </form>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>Themes belong to their authors. Colors are approximations of each theme's editor palette.</span>
+        <span>editorthemes.com</span>
+      </div>
+    </footer>
+    <div class="toast" role="status" aria-live="polite" data-toast></div>
+    <script>
+      import "../scripts/global";
+    </script>
+  </body>
+</html>

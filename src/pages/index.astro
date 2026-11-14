@@ -1,0 +1,21 @@
+---
+import Browse from "../components/Browse.astro";
+import Base from "../layouts/Base.astro";
+import { editors, getFamilies } from "../data";
+
+const families = getFamilies();
+const variants = families.reduce((n, f) => n + f.variants.length, 0);
+---
+
+<Base
+  title="editorthemes"
+  description={`Browse ${families.length} color themes and ${variants} variants for VS Code, JetBrains IDEs, Zed, Neovim and ${editors.length - 4} more editors, with live previews.`}
+  nav="themes"
+>
+  <Browse>
+    <div class="page-head" slot="head">
+      <h1>Color themes</h1>
+      <p>{families.length} themes, {variants} variants, {editors.length} editors. Pick an editor to see only themes you can install.</p>
+    </div>
+  </Browse>
+</Base>

@@ -1,0 +1,129 @@
+---
+import { editors, familiesForEditor, featuredFamilies, getFamilies } from "../data";
+import type { EditorId, Tone } from "../lib/types";
+import ThemeCard from "./ThemeCard.astro";
+
+interface Props {
+  editor?: EditorId;
+}
+
+const { editor } = Astro.props;
+const families = editor ? familiesForEditor(editor) : getFamilies();
+const featured = featuredFamilies().filter((f) => families.includes(f));
+const total = getFamilies().length;
+
+// Real backgrounds are too close to black or white to tell apart at this size, so each
+// tone gets a clear mid-strength colour that reads on both site color schemes.
+const tones: { id: Tone; label: string; color: string }[] = [
+  { id: "neutral", label: "Neutral", color: "#8b8d93" },
+  { id: "blue", label: "Blue", color: "#4f7fd6" },
+  { id: "purple", label: "Purple", color: "#8e64d4" },
+  { id: "green", label: "Green", color: "#4f9a62" },
+  { id: "warm", label: "Warm", color: "#d0894a" },
+];
+---
+
+<div class="browse wrap" data-browse>
+  <aside class="filters" id="filters" aria-label="Filters">
+    <section class="f-group">
+      <h2>Editor</h2>
+      <ul class="f-editors">
+        <li>
+          <a href="/" aria-current={editor ? undefined : "page"} data-keep-query>
+            <span>All editors</span><span class="count">{total}</span>
+          </a>
+        </li>
+        {
+          editors.map((e) => (
+            <li>
+              <a href={`/editors/${e.id}`} aria-current={editor === e.id ? "page" : undefined} data-keep-query>
+                <span>{e.name}</span>
+                <span class="count">{familiesForEditor(e.id).length}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="f-group">
+      <h2 id="f-kind">Appearance</h2>
+      <div class="seg" role="group" aria-labelledby="f-kind">
+        <button type="button" data-filter="kind" data-value="" aria-pressed="true">All</button>
+        <button type="button" data-filter="kind" data-value="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-filter="kind" data-value="light" aria-pressed="false">Light</button>
+      </div>
+    </section>
+
+    <section class="f-group">
+      <h2 id="f-price">Price</h2>
+      <div class="seg" role="group" aria-labelledby="f-price">
+        <button type="button" data-filter="price" data-value="" aria-pressed="true">All</button>
+        <button type="button" data-filter="price" data-value="free" aria-pressed="false">Free</button>
+        <button type="button" data-filter="price" data-value="paid" aria-pressed="false">Paid</button>
+      </div>
+    </section>
+
+    <section class="f-group">
+      <h2 id="f-tone">Background</h2>
+      <div class="tones" role="group" aria-labelledby="f-tone">
+        {
+          tones.map((t) => (
+            <button type="button" data-filter="tone" data-value={t.id} aria-pressed="false">
+              <span class="tone-dot" style={`background:${t.color}`} />
+              {t.label}
+            </button>
+          ))
+        }
+      </div>
+    </section>
+
+    <button type="button" class="f-reset" data-reset hidden>Clear filters</button>
+  </aside>
+
+  <div>
+    <slot name="head" />
+
+    {
+      featured.length > 0 && (
+        <section class="section" data-featured-section aria-labelledby="featured-h">
+          <div class="section-head">
+            <h2 id="featured-h">Featured</h2>
+          </div>
+          <div class="grid">
+            {featured.slice(0, 3).map((f) => (
+              <ThemeCard family={f} editor={editor} frame={editor} featured attrs={{ "data-featured-card": "" }} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section" aria-labelledby="all-h">
+      <div class="toolbar">
+        <div style="display:flex;align-items:baseline;gap:12px">
+          <h2 id="all-h">All themes</h2>
+          <span class="result-count" data-count aria-live="polite">{families.length} themes</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn filters-toggle" aria-controls="filters" aria-expanded="false" data-filters-toggle>Filters</button>
+          <label class="visually-hidden" for="sort">Sort</label>
+          <select id="sort" class="select" data-sort>
+            <option value="popular">Most popular</option>
+            <option value="name">Name</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid" data-grid>
+        {families.map((f) => <ThemeCard family={f} editor={editor} frame={editor} />)}
+      </div>
+      <p class="empty" data-empty hidden>
+        No themes match these filters. <button type="button" class="f-reset" data-reset>Clear filters</button>
+      </p>
+    </section>
+  </div>
+</div>
+
+<script>
+  import "../scripts/filter";
+</script>

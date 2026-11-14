@@ -1,0 +1,366 @@
+---
+import "../styles/mockups.css";
+import { editorsFor, portsFor, variantUrl } from "../data";
+import { installInfo, priceLabel } from "../lib/install";
+import { similar, type Match } from "../lib/related";
+import { snippets } from "../lib/snippets";
+import type { EditorId, Family, Variant } from "../lib/types";
+import { themeVars } from "../lib/vars";
+import CodePanes from "./mockups/CodePanes.astro";
+import Classic from "./mockups/Classic.astro";
+import JetBrains from "./mockups/JetBrains.astro";
+import Terminal from "./mockups/Terminal.astro";
+import VSCode from "./mockups/VSCode.astro";
+import Zed from "./mockups/Zed.astro";
+import ThemeCard from "./ThemeCard.astro";
+
+interface Props {
+  family: Family;
+  variant: Variant;
+}
+
+const { family, variant } = Astro.props;
+const editors = editorsFor(family);
+const first = editors[0];
+if (!first) throw new Error(`${family.slug} has no ports`);
+const initialEditor: EditorId = first.id;
+const initialLang = "ts";
+
+const activateFor = (id: EditorId): string | undefined => {
+  const port = portsFor(family, id)[0];
+  return port?.variantNames?.[variant.slug] ?? port?.activate;
+};
+
+// Similar themes, per editor and across editors.
+const perEditor = new Map<EditorId, Match[]>(editors.map((e) => [e.id, similar(family, variant, { editor: e.id, limit: 4 })]));
+const union = new Map<string, { match: Match; ranks: string[] }>();
+for (const [id, matches] of perEditor) {
+  matches.forEach((m, i) => {
+    const entry = union.get(m.family.slug) ?? { match: m, ranks: [] };
+    entry.ranks.push(`${id}:${i}`);
+    union.set(m.family.slug, entry);
+  });
+}
+const initialRelated = new Set((perEditor.get(initialEditor) ?? []).map((m) => m.family.slug));
+const across = similar(family, variant, { limit: 8 });
+let shownAcross = 0;
+
+const pricing = family.pricing;
+const otherVariants = family.variants.filter((v) => v.slug !== variant.slug);
+const editorNames = editors.map((e) => e.name).join(", ");
+
+const uiChips: [string, string][] = [
+  ["Background", variant.ui.bg],
+  ["Sidebar", variant.ui.sidebar],
+  ["Foreground", variant.ui.fg],
+  ["Muted", variant.ui.muted],
+  ["Border", variant.ui.border],
+  ["Selection", variant.ui.selection],
+  ["Line highlight", variant.ui.line],
+  ["Accent", variant.ui.accent],
+];
+const syntaxChips: [string, string][] = [
+  ["Keyword", variant.syntax.keyword],
+  ["String", variant.syntax.string],
+  ["Function", variant.syntax.function],
+  ["Type", variant.syntax.type],
+  ["Number", variant.syntax.number],
+  ["Constant", variant.syntax.constant],
+  ["Variable", variant.syntax.variable],
+  ["Comment", variant.syntax.comment],
+  ["Operator", variant.syntax.operator],
+  ["Tag", variant.syntax.tag],
+  ["Attribute", variant.syntax.attribute],
+  ["Punctuation", variant.syntax.punctuation],
+];
+const terminalChips: [string, string][] = [
+  ["Red", variant.ui.red],
+  ["Green", variant.ui.green],
+  ["Yellow", variant.ui.yellow],
+  ["Blue", variant.ui.blue],
+  ["Magenta", variant.ui.magenta],
+  ["Cyan", variant.ui.cyan],
+];
+const paletteGroups = [
+  { label: "Interface", chips: uiChips },
+  { label: "Syntax", chips: syntaxChips },
+  { label: "Terminal", chips: terminalChips },
+];
+---
+
+<div class="wrap detail" data-detail data-initial-editor={initialEditor}>
+  <nav aria-label="Breadcrumb">
+    <ol class="crumbs">
+      <li><a href="/">Themes</a></li>
+      <li><a href={variantUrl(family, family.variants.find((v) => v.slug === family.defaultVariant) ?? variant)}>{family.name}</a></li>
+      {variant.slug !== family.defaultVariant && <li aria-current="page">{variant.name}</li>}
+    </ol>
+  </nav>
+
+  <div class="d-head">
+    <div class="d-title">
+      <h1>
+        {family.name}{variant.name !== family.name && <span> {variant.name}</span>}
+      </h1>
+      <p class="d-desc">{family.description}</p>
+      <div class="d-meta">
+        <span>by {family.author}</span>
+        <span>{variant.kind === "dark" ? "Dark" : "Light"}</span>
+        <span>{priceLabel(pricing)}</span>
+        {family.license && <span>{family.license}</span>}
+        {family.featured && <span class="tag tag-featured">Featured</span>}
+      </div>
+    </div>
+    <div class="d-actions">
+      {pricing.model === "paid" && <a class="btn btn-primary" href={pricing.url} rel="noopener">Buy for {pricing.price}</a>}
+      {pricing.model === "freemium" && <a class="btn" href={pricing.url} rel="noopener">Premium version</a>}
+      {family.repo && <a class="btn" href={family.repo} rel="noopener">Source</a>}
+      {family.homepage && <a class="btn" href={family.homepage} rel="noopener">Website</a>}
+    </div>
+  </div>
+
+  {
+    family.variants.length > 1 && (
+      <nav class="variants" aria-label="Variants">
+        {family.variants.map((v) => (
+          <a href={variantUrl(family, v)} aria-current={v.slug === variant.slug ? "page" : undefined} data-variant-link>
+            <span class="swatch" style={`--sw-bg:${v.ui.bg};--sw-fg:${v.syntax.keyword}`} />
+            {v.name}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+
+  <section aria-label="Preview">
+    <div class="viewer-bar">
+      <div class="tabs" role="tablist" aria-label="Editor">
+        {
+          editors.map((e) => (
+            <button type="button" role="tab" aria-selected={e.id === initialEditor ? "true" : "false"} data-editor-tab={e.id}>
+              {e.shortName}
+            </button>
+          ))
+        }
+      </div>
+      <div class="tabs" role="tablist" aria-label="Language">
+        {
+          snippets.map((s) => (
+            <button type="button" role="tab" aria-selected={s.id === initialLang ? "true" : "false"} data-lang-tab={s.id}>
+              {s.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <div class="viewer" style={themeVars(variant)}>
+      {
+        editors.map((e) => {
+          const hidden = e.id !== initialEditor;
+          const panes = e.id === initialEditor;
+          return (
+            <div data-mockup={e.id} hidden={hidden} class="mk-wrap">
+              {e.chrome === "vscode" && <VSCode lang={initialLang}>{panes && <CodePanes initial={initialLang} />}</VSCode>}
+              {e.chrome === "jetbrains" && <JetBrains lang={initialLang}>{panes && <CodePanes initial={initialLang} />}</JetBrains>}
+              {e.chrome === "zed" && <Zed lang={initialLang}>{panes && <CodePanes initial={initialLang} />}</Zed>}
+              {(e.id === "neovim" || e.id === "vim" || e.id === "helix" || e.id === "emacs") && (
+                <Terminal lang={initialLang} flavor={e.id} activate={activateFor(e.id)}>
+                  {panes && <CodePanes initial={initialLang} />}
+                </Terminal>
+              )}
+              {(e.id === "sublime" || e.id === "xcode" || e.id === "visualstudio") && (
+                <Classic lang={initialLang} flavor={e.id}>
+                  {panes && <CodePanes initial={initialLang} />}
+                </Classic>
+              )}
+            </div>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <div class="d-columns">
+    <div>
+      <section aria-labelledby="install-h">
+        <div class="section-head">
+          <h2 id="install-h">Install</h2>
+          <p data-install-for>{first.name}</p>
+        </div>
+        {
+          editors.map((e) =>
+            portsFor(family, e.id).map((port) => {
+              const info = installInfo(family, variant, port);
+              return (
+                <div class="panel install" data-install={e.id} hidden={e.id !== initialEditor}>
+                  <div class="install-head">
+                    <h3>
+                      {info.editorName}
+                      {info.official && <span class="muted"> · official port</span>}
+                    </h3>
+                    <span class="install-src">
+                      {info.url ? (
+                        <a href={info.url} rel="noopener">
+                          {info.linkLabel ?? info.source}
+                        </a>
+                      ) : (
+                        info.source
+                      )}
+                      {" · "}
+                      {priceLabel(info.pricing)}
+                    </span>
+                  </div>
+                  <p>{info.text}</p>
+                  {!info.hasVariant && <p class="note">This port does not include the {variant.name} variant.</p>}
+                  {info.code && (
+                    <div class="snippet">
+                      <pre><code>{info.code}</code></pre>
+                      <button type="button" class="copy" data-copy={info.code}>
+                        Copy
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            }),
+          )
+        }
+      </section>
+
+      <section aria-labelledby="palette-h">
+        <div class="section-head">
+          <h2 id="palette-h">Palette</h2>
+          <p>Click a color to copy it</p>
+        </div>
+        <div class="palette">
+          {
+            paletteGroups.map(({ label, chips }) => (
+              <div>
+                <h3>{label}</h3>
+                <ul>
+                  {chips.map(([name, hex]) => (
+                    <li>
+                      <button type="button" class="chip" data-copy={hex}>
+                        <i style={`background:${hex}`} />
+                        <span>
+                          <b>{name}</b>
+                          <code>{hex}</code>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section aria-labelledby="details-h">
+        <div class="section-head"><h2 id="details-h">Details</h2></div>
+        <dl class="panel facts">
+          <dt>Author</dt>
+          <dd>{family.author}</dd>
+          <dt>Price</dt>
+          <dd>
+            {pricing.model === "free" && "Free"}
+            {pricing.model === "paid" && <a href={pricing.url} rel="noopener">{pricing.price}</a>}
+            {pricing.model === "freemium" && pricing.note}
+          </dd>
+          {
+            family.license && (
+              <>
+                <dt>License</dt>
+                <dd>{family.license}</dd>
+              </>
+            )
+          }
+          {
+            family.repo && (
+              <>
+                <dt>Source</dt>
+                <dd>
+                  <a href={family.repo} rel="noopener">
+                    {family.repo.replace(/^https?:\/\/(www\.)?/, "")}
+                  </a>
+                </dd>
+              </>
+            )
+          }
+          <dt>Variants</dt>
+          <dd>{family.variants.map((v) => v.name).join(", ")}</dd>
+          <dt>Editors</dt>
+          <dd>{editorNames}</dd>
+          {
+            family.tags.length > 0 && (
+              <>
+                <dt>Tags</dt>
+                <dd>{family.tags.join(", ")}</dd>
+              </>
+            )
+          }
+        </dl>
+      </section>
+    </div>
+  </div>
+
+  {
+    otherVariants.length > 0 && (
+      <section class="section" style="margin-top:48px" aria-labelledby="variations-h">
+        <div class="section-head">
+          <h2 id="variations-h">Other {family.name} variants</h2>
+        </div>
+        <div class="grid grid-sm">
+          {otherVariants.map((v) => (
+            <ThemeCard family={family} variant={v} size="sm" />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" style="margin-top:48px" aria-labelledby="similar-h">
+    <div class="section-head">
+      <h2 id="similar-h">Similar themes for <span data-editor-name>{first.name}</span></h2>
+      <p>Closest {variant.kind} palettes you can install in the same editor</p>
+    </div>
+    <div class="grid grid-sm" data-related="editor">
+      {
+        [...union.values()].map(({ match, ranks }) => {
+          const rank = ranks.find((r) => r.startsWith(`${initialEditor}:`));
+          return (
+            <ThemeCard
+              family={match.family}
+              variant={match.variant}
+              size="sm"
+              hidden={!initialRelated.has(match.family.slug)}
+              attrs={{ "data-related-card": "", "data-ranks": ranks.join(" "), style: `order:${rank ? rank.split(":")[1] : 99}` }}
+            />
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <section class="section" style="margin-top:48px" aria-labelledby="across-h">
+    <div class="section-head">
+      <h2 id="across-h">Similar themes across editors</h2>
+      <p>Close matches regardless of editor, with where each one is available</p>
+    </div>
+    <div class="grid grid-sm" data-related="across">
+      {
+        across.map((m) => {
+          const hide = initialRelated.has(m.family.slug) || shownAcross >= 4;
+          if (!hide) shownAcross++;
+          return <ThemeCard family={m.family} variant={m.variant} size="sm" hidden={hide} attrs={{ "data-related-card": "" }} />;
+        })
+      }
+    </div>
+  </section>
+</div>
+
+<script>
+  import "../scripts/detail";
+</script>

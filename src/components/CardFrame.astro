@@ -1,0 +1,231 @@
+---
+/**
+ * The window around a card's code preview. Without an editor it's a neutral tab strip;
+ * with one it borrows that editor's recognisable layout (status bar, tab style, mode line),
+ * so a grid of cards on an editor page reads as that editor at a glance.
+ */
+import { cursorPosition } from "../lib/highlight";
+import { getSnippet } from "../lib/snippets";
+import type { EditorId } from "../lib/types";
+
+interface Props {
+  editor?: EditorId;
+}
+
+const { editor } = Astro.props;
+const snippet = getSnippet("ts");
+const other = snippet.files.find((f) => f !== snippet.filename) ?? "";
+const { line, col } = cursorPosition("ts");
+---
+
+{
+  !editor && (
+    <div class="pv-bar">
+      <span class="pv-tab">{snippet.filename}</span>
+      <span class="pv-tab-other">{other}</span>
+    </div>
+  )
+}
+
+{
+  editor === "vscode" && (
+    <>
+      <div class="pv-bar">
+        <span class="pv-tab">{snippet.filename}</span>
+        <span class="pv-tab-other">{other}</span>
+      </div>
+      <div class="pv-main">
+        <div class="pv-activity">
+          <Fragment set:html={`<svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5h5l3 3v8H5z M10 2.5v3h3"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="4" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11.5" cy="6" r="1.6"/><path d="M5 5.6v4.8 M11.5 7.6c0 2-6.5 1.5-6.5 2.8"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6.5h4v4h-4z M6.5 6.5h4v4h-4z M6.5 2.5h4v4h-4z M10.5 9.5h3v4h-3z"/></svg>`} />
+        </div>
+        <slot />
+      </div>
+      <div class="pv-status pv-status-accent">
+        <span>⑂ main</span>
+        <span>⊗ 1 ⚠ 0</span>
+        <span class="pv-push">
+          Ln {line}, Col {col}
+        </span>
+        <span>{snippet.label}</span>
+      </div>
+    </>
+  )
+}
+
+{
+  editor === "jetbrains" && (
+    <>
+      <div class="pv-jb-toolbar">
+        <span class="pv-jb-badge">ET</span>
+        <span>editorthemes ⌄</span>
+        <span class="pv-dim">⑂ main ⌄</span>
+      </div>
+      <div class="pv-bar pv-bar-underline">
+        <span class="pv-tab">{snippet.filename}</span>
+        <span class="pv-tab-other">{other}</span>
+      </div>
+      <div class="pv-main">
+        <div class="pv-stripe">
+          <Fragment set:html={`<svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="4" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11.5" cy="6" r="1.6"/><path d="M5 5.6v4.8 M11.5 7.6c0 2-6.5 1.5-6.5 2.8"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h4v3H3z M9 10h4v3H9z M5 6v5.5h4"/></svg>`} />
+        </div>
+        <slot />
+      </div>
+      <div class="pv-status">
+        <span>editorthemes › src › {snippet.filename}</span>
+        <span class="pv-push">
+          {line}:{col}
+        </span>
+        <span>UTF-8</span>
+      </div>
+    </>
+  )
+}
+
+{
+  editor === "zed" && (
+    <>
+      <div class="pv-zed-title">
+        <span>editorthemes</span>
+        <span class="pv-dim">⑂ main</span>
+      </div>
+      <div class="pv-bar pv-bar-flat">
+        <span class="pv-tab">{snippet.filename}</span>
+        <span class="pv-tab-other">{other}</span>
+      </div>
+      <slot />
+      <div class="pv-status">
+        <span class="pv-dim">⊗ 1</span>
+        <span class="pv-push">
+          {line}:{col}
+        </span>
+        <span>{snippet.label}</span>
+      </div>
+    </>
+  )
+}
+
+{
+  editor === "neovim" && (
+    <>
+      <div class="pv-bufferline">
+        <span class="on">{snippet.filename} ●</span>
+        <span>{other}</span>
+      </div>
+      <slot />
+      <div class="pv-statusline">
+        <span class="pv-mode">NORMAL</span>
+        <span class="pv-seg">⑂ main</span>
+        <span>{snippet.filename}</span>
+        <span class="pv-push pv-dim">typescript</span>
+        <span class="pv-seg">
+          {line}:{col}
+        </span>
+      </div>
+    </>
+  )
+}
+
+{
+  editor === "vim" && (
+    <>
+      <div class="pv-bufferline">
+        <span class="on">{snippet.filename}</span>
+        <span>{other}</span>
+      </div>
+      <slot />
+      <div class="pv-statusline pv-statusline-plain">
+        <span>{snippet.filename} [+]</span>
+        <span class="pv-push">
+          {line},{col}
+        </span>
+        <span>Top</span>
+      </div>
+    </>
+  )
+}
+
+{
+  editor === "helix" && (
+    <>
+      <slot />
+      <div class="pv-statusline">
+        <span class="pv-mode">NOR</span>
+        <span>src/{snippet.filename} [+]</span>
+        <span class="pv-push pv-red">● 1</span>
+        <span>
+          {line}:{col}
+        </span>
+      </div>
+    </>
+  )
+}
+
+{
+  editor === "emacs" && (
+    <>
+      <slot />
+      <div class="pv-statusline pv-statusline-plain">
+        <span>U:**-</span>
+        <span>{snippet.filename}</span>
+        <span>
+          Top L{line}
+        </span>
+        <span class="pv-push">Git:main</span>
+        <span>(TypeScript)</span>
+      </div>
+    </>
+  )
+}
+
+{
+  editor === "sublime" && (
+    <>
+      <div class="pv-bar pv-bar-rounded">
+        <span class="pv-tab">{snippet.filename}</span>
+        <span class="pv-tab-other">{other}</span>
+      </div>
+      <slot />
+      <div class="pv-status">
+        <span>
+          Line {line}, Column {col}
+        </span>
+        <span class="pv-push">Spaces: 2</span>
+        <span>{snippet.label}</span>
+      </div>
+    </>
+  )
+}
+
+{
+  editor === "xcode" && (
+    <>
+      <div class="pv-bar pv-bar-flat">
+        <span class="pv-tab">{snippet.filename}</span>
+      </div>
+      <div class="pv-jumpbar">editorthemes › src › {snippet.filename}</div>
+      <slot />
+    </>
+  )
+}
+
+{
+  editor === "visualstudio" && (
+    <>
+      <div class="pv-bar pv-bar-underline">
+        <span class="pv-tab">{snippet.filename}</span>
+        <span class="pv-tab-other">{other}</span>
+      </div>
+      <slot />
+      <div class="pv-status pv-status-accent">
+        <span>Ready</span>
+        <span class="pv-push">
+          Ln: {line} Ch: {col}
+        </span>
+        <span>SPC</span>
+        <span>CRLF</span>
+      </div>
+    </>
+  )
+}
+
+{!editor && <slot />}

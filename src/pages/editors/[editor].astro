@@ -1,0 +1,30 @@
+---
+import type { GetStaticPaths } from "astro";
+import Browse from "../../components/Browse.astro";
+import Base from "../../layouts/Base.astro";
+import { editors, familiesForEditor } from "../../data";
+import type { Editor } from "../../lib/types";
+
+export const getStaticPaths = (() => editors.map((editor) => ({ params: { editor: editor.id }, props: { editor } }))) satisfies GetStaticPaths;
+
+interface Props {
+  editor: Editor;
+}
+
+const { editor } = Astro.props;
+const count = familiesForEditor(editor.id).length;
+---
+
+<Base
+  title={`${editor.name} themes`}
+  description={`${count} color themes for ${editor.name}, with live previews and install instructions.`}
+  searchAction={`/editors/${editor.id}`}
+  nav="editors"
+>
+  <Browse editor={editor.id}>
+    <div class="page-head" slot="head">
+      <h1>{editor.name} themes</h1>
+      <p>{editor.howTo}</p>
+    </div>
+  </Browse>
+</Base>

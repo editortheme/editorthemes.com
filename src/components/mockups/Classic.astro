@@ -1,0 +1,156 @@
+---
+import { getSnippet } from "../../lib/snippets";
+import { cursorPosition } from "../../lib/highlight";
+import FileTree from "./FileTree.astro";
+import Icon from "./Icon.astro";
+
+interface Props {
+  lang: string;
+  flavor: "sublime" | "xcode" | "visualstudio";
+}
+
+const { lang, flavor } = Astro.props;
+const s = getSnippet(lang);
+const pos = cursorPosition(lang);
+const second = s.files.find((f) => f !== s.filename);
+const menu = ["File", "Edit", "View", "Git", "Project", "Build", "Debug", "Test", "Tools", "Extensions", "Window", "Help"];
+---
+
+<div class:list={["mk", "mk-classic", `cl-${flavor}`]}>
+  {
+    flavor === "sublime" && (
+      <>
+        <div class="cl-title">
+          <span class="lights"><i /><i /><i /></span>
+          <span class="cl-name">
+            <span data-fname>{s.filename}</span> — editorthemes
+          </span>
+        </div>
+        <div class="cl-main">
+          <aside class="mk-side cl-side">
+            <div class="side-h">Folders</div>
+            <FileTree lang={lang} open="▾" closed="▸" />
+          </aside>
+          <div class="mk-editor">
+            <div class="mk-tabs">
+              <span class="mk-tab on">
+                <span data-fname>{s.filename}</span>
+                <span class="mod-dot" />
+              </span>
+              <span class="mk-tab">
+                <span data-fname2>{second}</span>
+              </span>
+            </div>
+            <div class="mk-slot" data-code-slot>
+              <slot />
+            </div>
+          </div>
+        </div>
+        <div class="cl-status">
+          <span><Icon name="branch" size={13} /> main</span>
+          <span>
+            Line <span data-ln>{pos.line}</span>, Column <span data-col>{pos.col}</span>
+          </span>
+          <span class="push">Spaces: 2</span>
+          <span data-langname>{s.label}</span>
+        </div>
+      </>
+    )
+  }
+  {
+    flavor === "xcode" && (
+      <>
+        <div class="xc-toolbar">
+          <span class="lights"><i /><i /><i /></span>
+          <span class="xc-btn"><Icon name="play" size={16} /></span>
+          <span class="xc-scheme">editorthemes <span class="sep">›</span> My Mac</span>
+          <span class="xc-activity">editorthemes: Build failed | 1 error</span>
+          <span class="push xc-btn"><Icon name="sparkle" size={16} /></span>
+        </div>
+        <div class="cl-main">
+          <aside class="mk-side xc-nav">
+            <div class="xc-navtabs">
+              <Icon name="folder" size={15} /><Icon name="git" size={15} /><Icon name="bookmark" size={15} /><Icon name="search" size={15} /><Icon name="warning" size={15} />
+            </div>
+            <FileTree lang={lang} open="⌄" closed="›" />
+          </aside>
+          <div class="mk-editor">
+            <div class="mk-tabs">
+              <span class="mk-tab on">
+                <span data-fname>{s.filename}</span>
+              </span>
+              <span class="mk-tab">
+                <span data-fname2>{second}</span>
+              </span>
+            </div>
+            <div class="mk-crumbs">
+              editorthemes <span class="sep">›</span> src <span class="sep">›</span> <span data-fname>{s.filename}</span>
+            </div>
+            <div class="mk-slot" data-code-slot>
+              <slot />
+            </div>
+          </div>
+        </div>
+      </>
+    )
+  }
+  {
+    flavor === "visualstudio" && (
+      <>
+        <div class="vsw-menu">
+          <b class="vsw-logo">VS</b>
+          {menu.map((m) => (
+            <span>{m}</span>
+          ))}
+          <span class="vsw-search"><Icon name="search" size={13} /> Search</span>
+        </div>
+        <div class="vsw-tools">
+          <span>Debug <Icon name="chevronDown" size={11} /></span>
+          <span>Any CPU <Icon name="chevronDown" size={11} /></span>
+          <span class="vsw-run"><Icon name="play" size={13} /> editorthemes</span>
+        </div>
+        <div class="cl-main">
+          <div class="mk-editor">
+            <div class="mk-tabs">
+              <span class="mk-tab on">
+                <span data-fname>{s.filename}</span>
+                <span class="x">×</span>
+              </span>
+              <span class="mk-tab">
+                <span data-fname2>{second}</span>
+              </span>
+            </div>
+            <div class="mk-slot" data-code-slot>
+              <slot />
+            </div>
+            <div class="vsw-errors">
+              <div class="vsw-eh">Error List</div>
+              <div class="vsw-erow">
+                <span class="err-ic"><Icon name="error" size={14} /></span>
+                <span data-errmsg>{s.error.message}</span>
+                <span class="push dim" data-fname>{s.filename}</span>
+                <span class="dim" data-errline>{s.error.line}</span>
+              </div>
+            </div>
+          </div>
+          <aside class="mk-side vsw-side">
+            <div class="side-h">Solution Explorer</div>
+            <FileTree lang={lang} open="◢" closed="▷" />
+          </aside>
+        </div>
+        <div class="vsw-status">
+          <span>Ready</span>
+          <span class="push">
+            Ln: <span data-ln>{pos.line}</span>
+          </span>
+          <span>
+            Ch: <span data-col>{pos.col}</span>
+          </span>
+          <span>SPC</span>
+          <span>CRLF</span>
+          <span><Icon name="branch" size={13} /> main</span>
+        </div>
+      </>
+    )
+  }
+</div>

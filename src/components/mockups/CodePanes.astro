@@ -1,0 +1,75 @@
+---
+import { codeHtml, cursorPosition, minimapHtml } from "../../lib/highlight";
+import { snippets, type Snippet } from "../../lib/snippets";
+
+interface Props {
+  initial: string;
+}
+
+const { initial } = Astro.props;
+
+const iconColor: Record<string, string> = {
+  ts: "var(--e-blue)",
+  js: "var(--e-yellow)",
+  py: "var(--e-yellow)",
+  rs: "var(--e-red)",
+  go: "var(--e-cyan)",
+  mod: "var(--e-cyan)",
+  css: "var(--e-magenta)",
+  html: "var(--e-red)",
+};
+
+function ext(name: string): string {
+  return name.split(".").pop() ?? "";
+}
+
+/** Files that the mockup's file tree marks as changed: the open file is modified, the next one is new. */
+function gitStatus(s: Snippet, file: string): string {
+  if (file === s.filename) return "M";
+  const others = s.files.filter((f) => f !== s.filename);
+  return file === others[0] ? "U" : "";
+}
+
+const panes = await Promise.all(
+  snippets.map(async (s) => ({
+    s,
+    code: await codeHtml(s.id),
+    minimap: await minimapHtml(s.id),
+    pos: cursorPosition(s.id),
+  })),
+);
+---
+
+<div class="mk-panes" data-panes>
+  {
+    panes.map(({ s, code, minimap, pos }) => (
+      <div
+        class="mk-pane"
+        data-lang={s.id}
+        data-label={s.label}
+        data-filename={s.filename}
+        data-filename2={s.files.find((f) => f !== s.filename) ?? ""}
+        data-pane-ln={pos.line}
+        data-pane-col={pos.col}
+        data-pane-errline={s.error.line}
+        data-pane-errmsg={s.error.message}
+        hidden={s.id !== initial}
+      >
+        <div class="code mk-lines" set:html={code} />
+        <div class="mm" aria-hidden="true" set:html={minimap} />
+        <template data-tree-tpl>
+          {s.files.map((f) => {
+            const status = gitStatus(s, f);
+            return (
+              <div class:list={["ft-row", f === s.filename && "ft-active"]} style="--d:2" data-git={status || undefined}>
+                <i class="ft-ic" style={`background:${iconColor[ext(f)] ?? "var(--e-muted)"}`} />
+                <span class="ft-name">{f}</span>
+                {status && <span class="ft-git">{status}</span>}
+              </div>
+            );
+          })}
+        </template>
+      </div>
+    ))
+  }
+</div>

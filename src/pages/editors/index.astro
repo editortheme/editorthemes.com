@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+import { defaultVariant, editors, familiesForEditor } from "../../data";
+
+const items = editors.map((editor) => {
+  const families = familiesForEditor(editor.id);
+  return { editor, families, colors: families.slice(0, 12).map((f) => defaultVariant(f).ui.bg) };
+});
+---
+
+<Base title="Editors" description="Color themes grouped by editor: VS Code, JetBrains IDEs, Zed, Neovim, Vim, Sublime Text, Helix, Emacs, Xcode and Visual Studio." nav="editors">
+  <div class="wrap" style="padding-top:28px">
+    <div class="page-head">
+      <h1>Editors</h1>
+      <p>Every theme lists the editors it has a port for. Pick one to browse what you can install.</p>
+    </div>
+    <ul class="editor-list">
+      {
+        items.map(({ editor, families, colors }) => (
+          <li class="panel editor-item">
+            <div class="strip" aria-hidden="true">
+              {colors.map((c) => (
+                <i style={`background:${c}`} />
+              ))}
+            </div>
+            <h2>
+              <a href={`/editors/${editor.id}`}>{editor.name}</a>
+            </h2>
+            <p class="muted">{families.length} themes</p>
+            <p>{editor.howTo}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

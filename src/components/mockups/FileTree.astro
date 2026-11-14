@@ -1,0 +1,51 @@
+---
+import { getSnippet } from "../../lib/snippets";
+
+interface Props {
+  lang: string;
+  root?: string;
+  /** JetBrains and Zed draw chevrons, VS Code uses twisties; both are just text glyphs here. */
+  open?: string;
+  closed?: string;
+}
+
+const { lang, root = "editorthemes", open = "⌄", closed = "›" } = Astro.props;
+const s = getSnippet(lang);
+const ext = (f: string) => f.split(".").pop() ?? "";
+const colors: Record<string, string> = {
+  ts: "var(--e-blue)",
+  py: "var(--e-yellow)",
+  rs: "var(--e-red)",
+  go: "var(--e-cyan)",
+  mod: "var(--e-cyan)",
+  css: "var(--e-magenta)",
+  html: "var(--e-red)",
+  js: "var(--e-yellow)",
+};
+const others = s.files.filter((f) => f !== s.filename);
+---
+
+<div class="ft" aria-hidden="true">
+  <div class="ft-row ft-dir" style="--d:0"><span class="ft-tw">{open}</span>{root}</div>
+  <div class="ft-row ft-dir" style="--d:1"><span class="ft-tw">{closed}</span>.github</div>
+  <div class="ft-row ft-dir ft-ignored" style="--d:1"><span class="ft-tw">{closed}</span>node_modules</div>
+  <div class="ft-row ft-dir" style="--d:1"><span class="ft-tw">{open}</span>src</div>
+  <div data-tree>
+    {
+      s.files.map((f) => {
+        const status = f === s.filename ? "M" : f === others[0] ? "U" : "";
+        return (
+          <div class:list={["ft-row", f === s.filename && "ft-active"]} style="--d:2" data-git={status || undefined}>
+            <i class="ft-ic" style={`background:${colors[ext(f)] ?? "var(--e-muted)"}`} />
+            <span class="ft-name">{f}</span>
+            {status && <span class="ft-git">{status}</span>}
+          </div>
+        );
+      })
+    }
+  </div>
+  <div class="ft-row ft-dir" style="--d:1"><span class="ft-tw">{closed}</span>themes</div>
+  <div class="ft-row" style="--d:1"><i class="ft-ic" style="background:var(--e-yellow)"></i><span class="ft-name">package.json</span></div>
+  <div class="ft-row" style="--d:1"><i class="ft-ic" style="background:var(--e-blue)"></i><span class="ft-name">README.md</span></div>
+  <div class="ft-row" style="--d:1"><i class="ft-ic" style="background:var(--e-blue)"></i><span class="ft-name">tsconfig.json</span></div>
+</div>

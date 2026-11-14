@@ -1,0 +1,61 @@
+---
+import { getSnippet } from "../../lib/snippets";
+import FileTree from "./FileTree.astro";
+import Icon from "./Icon.astro";
+import TerminalOutput from "./TerminalOutput.astro";
+import { cursorPosition } from "../../lib/highlight";
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const s = getSnippet(lang);
+const pos = cursorPosition(lang);
+const second = s.files.find((f) => f !== s.filename);
+---
+
+<div class="mk mk-vscode">
+  <div class="vs-title">
+    <span class="lights"><i></i><i></i><i></i></span>
+    <span class="vs-cmd"><Icon name="search" size={14} /> editorthemes</span>
+  </div>
+  <div class="vs-main">
+    <nav class="vs-activity" aria-hidden="true">
+      <span class="on"><Icon name="files" size={22} /></span>
+      <span><Icon name="search" size={22} /></span>
+      <span class="badge-wrap"><Icon name="git" size={22} /><b>2</b></span>
+      <span><Icon name="bug" size={22} /></span>
+      <span><Icon name="blocks" size={22} /></span>
+      <span class="push"><Icon name="account" size={22} /></span>
+      <span><Icon name="gear" size={22} /></span>
+    </nav>
+    <aside class="mk-side vs-side">
+      <div class="side-h">Explorer</div>
+      <FileTree lang={lang} />
+    </aside>
+    <div class="mk-editor">
+      <div class="mk-tabs">
+        <span class="mk-tab on"><i class="ft-ic" style="background:var(--e-blue)"></i><span data-fname>{s.filename}</span><span class="mod-dot"></span></span>
+        <span class="mk-tab"><i class="ft-ic" style="background:var(--e-blue)"></i><span data-fname2>{second}</span></span>
+      </div>
+      <div class="mk-crumbs">src <span class="sep">›</span> <span data-fname>{s.filename}</span></div>
+      <div class="mk-slot" data-code-slot><slot /></div>
+      <div class="vs-panel">
+        <div class="vs-panel-tabs">
+          <span>Problems <b class="count-badge">1</b></span><span>Output</span><span>Debug console</span><span class="on">Terminal</span>
+        </div>
+        <TerminalOutput />
+      </div>
+    </div>
+  </div>
+  <div class="vs-status">
+    <span><Icon name="branch" size={14} /> main*</span>
+    <span><Icon name="error" size={14} /> 1 <Icon name="warning" size={14} /> 0</span>
+    <span class="push">Ln <span data-ln>{pos.line}</span>, Col <span data-col>{pos.col}</span></span>
+    <span>Spaces: 2</span>
+    <span>UTF-8</span>
+    <span data-langname>{s.label}</span>
+    <span><Icon name="bell" size={14} /></span>
+  </div>
+</div>

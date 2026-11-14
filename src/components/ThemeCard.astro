@@ -1,0 +1,109 @@
+---
+import { defaultVariant, editorsFor, portsFor, variantUrl } from "../data";
+import CardFrame from "./CardFrame.astro";
+import { previewHtml } from "../lib/highlight";
+import type { EditorId, Family, Pricing, Variant } from "../lib/types";
+import { themeVars } from "../lib/vars";
+
+interface Props {
+  family: Family;
+  variant?: Variant;
+  /** When set, pricing and links are shown for this editor. */
+  editor?: EditorId;
+  size?: "md" | "sm";
+  /** Draw the preview in this editor's window layout. */
+  frame?: EditorId;
+  /** Featured cards are painted entirely in the theme's colors and show the description. */
+  featured?: boolean;
+  attrs?: Record<string, string>;
+  hidden?: boolean;
+}
+
+const { family, editor, frame, featured = false, size = "md", attrs = {}, hidden = false } = Astro.props;
+const variant = Astro.props.variant ?? defaultVariant(family);
+const code = await previewHtml("ts");
+const editorList = editorsFor(family);
+const ordered = editor ? [...editorList.filter((e) => e.id === editor), ...editorList.filter((e) => e.id !== editor)] : editorList;
+const shown = ordered.slice(0, 3).map((e) => e.shortName);
+const more = ordered.length - shown.length;
+const editorText = shown.join(" · ") + (more > 0 ? ` +${more}` : "");
+const editorTitle = ordered.map((e) => e.name).join(", ");
+
+const pricing: Pricing = (editor && portsFor(family, editor)[0]?.pricing) || family.pricing;
+const query = editor ? `?editor=${editor}` : "";
+const href = (v: Variant) => variantUrl(family, v) + query;
+const search = [family.name, family.author, ...family.tags, ...family.variants.map((v) => v.name)].join(" ").toLowerCase();
+const accent = (v: Variant) => `--sw-bg:${v.ui.bg};--sw-fg:${v.syntax.keyword}`;
+---
+
+<article
+  class:list={["card", size === "sm" && "card-sm", featured && "card-featured"]}
+  hidden={hidden}
+  data-card
+  data-family={family.slug}
+  data-name={family.name.toLowerCase()}
+  data-search={search}
+  data-editors={editorList.map((e) => e.id).join(" ")}
+  data-price={pricing.model}
+  data-pop={family.popularity}
+  data-looks={family.variants.map((v) => `${v.kind}:${v.tone}`).join(" ")}
+  data-featured={family.featured ? "" : undefined}
+  style={featured ? themeVars(variant) : undefined}
+  data-preview={featured ? "" : undefined}
+  {...attrs}
+>
+  <div class="card-preview" style={themeVars(variant)} data-preview aria-hidden="true">
+    <CardFrame editor={frame}>
+      <div class="code" set:html={code} />
+    </CardFrame>
+  </div>
+  <div class="card-body">
+    <div class="card-title">
+      <h3>
+        <a class="card-link" href={href(variant)} data-card-link>
+          {family.name}{variant.slug !== family.defaultVariant && size === "sm" && <span class="muted"> {variant.name}</span>}
+        </a>
+      </h3>
+      <span class="card-tags">
+        {featured && <span class="tag tag-featured">Featured</span>}
+        {!featured && family.featured && size === "md" && <span class="tag tag-outline">Featured</span>}
+        {pricing.model === "paid" && <span class="tag tag-paid">Paid</span>}
+        {pricing.model === "freemium" && <span class="tag tag-freemium">Freemium</span>}
+      </span>
+    </div>
+    <p class="card-sub">
+      {family.author}
+    </p>
+    {featured && <p class="card-desc">{family.description}</p>}
+    <div class="card-foot">
+      {
+        family.variants.length > 1 ? (
+          <ul class="swatches" aria-label={`${family.variants.length} variants`}>
+            {family.variants.map((v) => (
+              <li>
+                <button
+                  type="button"
+                  class="swatch"
+                  title={v.name}
+                  aria-label={`Preview ${v.name}`}
+                  aria-pressed={v.slug === variant.slug ? "true" : "false"}
+                  style={accent(v)}
+                  data-swatch
+                  data-href={href(v)}
+                  data-variant={v.slug}
+                  data-default={v.slug === variant.slug ? "" : undefined}
+                  data-kind={v.kind}
+                  data-tone={v.tone}
+                  data-vars={themeVars(v)}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span class="card-editors">1 variant</span>
+        )
+      }
+      <span class="card-editors" title={editorTitle}>{editorText}</span>
+    </div>
+  </div>
+</article>

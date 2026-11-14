@@ -1,0 +1,124 @@
+---
+import { getSnippet } from "../../lib/snippets";
+import { cursorPosition } from "../../lib/highlight";
+
+interface Props {
+  lang: string;
+  flavor: "neovim" | "vim" | "helix" | "emacs";
+  /** Name used to activate the theme, shown on the command line. */
+  activate?: string;
+}
+
+const { lang, flavor, activate } = Astro.props;
+const s = getSnippet(lang);
+const pos = cursorPosition(lang);
+const second = s.files.find((f) => f !== s.filename);
+const command = { neovim: "nvim", vim: "vim", helix: "hx", emacs: "emacs -nw" }[flavor];
+const tildes = flavor === "neovim" || flavor === "vim" ? 3 : 0;
+---
+
+<div class:list={["mk", "mk-term", `term-${flavor}`]}>
+  <div class="term-title">
+    <span class="lights"><i></i><i></i><i></i></span>
+    <span class="term-name">{command} src/<span data-fname>{s.filename}</span></span>
+  </div>
+  {
+    flavor === "neovim" && (
+      <div class="nv-tabline">
+        <span class="on">
+          <i class="ft-ic" style="background:var(--e-blue)" /> <span data-fname>{s.filename}</span> ●
+        </span>
+        <span>
+          <span data-fname2>{second}</span>
+        </span>
+      </div>
+    )
+  }
+  {
+    flavor === "helix" && (
+      <div class="nv-tabline hx-bufferline">
+        <span class="on">
+          <span data-fname>{s.filename}</span>[+]
+        </span>
+        <span>
+          <span data-fname2>{second}</span>
+        </span>
+      </div>
+    )
+  }
+  <div class="term-body">
+    <div class="mk-slot" data-code-slot><slot /></div>
+    {
+      tildes > 0 && (
+        <div class="tildes" aria-hidden="true">
+          {Array.from({ length: tildes }, () => (
+            <div>~</div>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  {
+    flavor === "neovim" && (
+      <div class="sl nv-sl">
+        <span class="sl-mode">NORMAL</span>
+        <span class="sl-b"> main</span>
+        <span class="sl-c">
+          <span data-fname>{s.filename}</span> [+] <span class="a-red">● 1</span>
+        </span>
+        <span class="push sl-c">utf-8 · unix · <span data-langname-lower>{s.label.toLowerCase()}</span></span>
+        <span class="sl-b">48%</span>
+        <span class="sl-mode">
+          <span data-ln>{pos.line}</span>:<span data-col>{pos.col}</span>
+        </span>
+      </div>
+    )
+  }
+  {
+    flavor === "vim" && (
+      <div class="sl vim-sl">
+        <span>
+          src/<span data-fname>{s.filename}</span> [+]
+        </span>
+        <span class="push">
+          <span data-ln>{pos.line}</span>,<span data-col>{pos.col}</span>
+        </span>
+        <span>Top</span>
+      </div>
+    )
+  }
+  {
+    flavor === "helix" && (
+      <div class="sl hx-sl">
+        <span class="sl-mode">NOR</span>
+        <span>
+          src/<span data-fname>{s.filename}</span> [+]
+        </span>
+        <span class="push a-red">● 1</span>
+        <span data-langname-lower>{s.label.toLowerCase()}</span>
+        <span>
+          <span data-ln>{pos.line}</span>:<span data-col>{pos.col}</span>
+        </span>
+      </div>
+    )
+  }
+  {
+    flavor === "emacs" && (
+      <div class="sl em-sl">
+        <span>U:**-</span>
+        <span class="em-buf" data-fname>{s.filename}</span>
+        <span>Top</span>
+        <span>
+          L<span data-ln>{pos.line}</span>
+        </span>
+        <span>Git:main</span>
+        <span>
+          (<span data-langname>{s.label}</span> Flymake[1 0])
+        </span>
+      </div>
+    )
+  }
+  <div class="term-cmd">
+    {flavor === "emacs" ? <span>Loaded theme {activate}</span> : flavor === "helix" ? <span>:theme {activate}</span> : <span>:colorscheme {activate}</span>}
+  </div>
+</div>

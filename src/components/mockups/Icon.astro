@@ -1,0 +1,36 @@
+---
+const paths = {
+  files: "M4 2.5h5l3 3v8H4z M9 2.5v3h3",
+  search: "M7 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8z M10 10l3.5 3.5",
+  git: "M5 3v10 M5 13a1.5 1.5 0 1 0 0 .01 M5 3a1.5 1.5 0 1 0 0 .01 M11 5a1.5 1.5 0 1 0 0 .01 M11 6.5c0 3-6 2-6 5",
+  bug: "M5.5 6h5v4.5a2.5 2.5 0 0 1-5 0z M6.5 6V5a1.5 1.5 0 0 1 3 0v1 M3 8h2.5 M10.5 8H13 M3.5 12l2-1 M12.5 12l-2-1",
+  blocks: "M3 8h5v5H3z M8 8h5v5H8z M3 3h5v5H3z M10 2.5l3.5 3.5L10 9.5 6.5 6z",
+  gear: "M8 5.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 0 1 0-5z M8 1.5v2 M8 12.5v2 M1.5 8h2 M12.5 8h2 M3.4 3.4l1.4 1.4 M11.2 11.2l1.4 1.4 M3.4 12.6l1.4-1.4 M11.2 4.8l1.4-1.4",
+  account: "M8 3a2.5 2.5 0 1 1 0 5a2.5 2.5 0 0 1 0-5z M3 14c.5-3 2.5-4.5 5-4.5s4.5 1.5 5 4.5",
+  play: "M5 3.5l8 4.5-8 4.5z",
+  folder: "M2 4h4.5l1.5 1.5h6v7.5H2z",
+  terminal: "M2.5 3h11v10h-11z M5 6.5l2 1.5-2 1.5 M8.5 10h3",
+  bell: "M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z M6.5 13.5a1.5 1.5 0 0 0 3 0",
+  branch: "M5 3v10 M11 3v3 M11 6c0 3-6 2-6 5 M5 3a1 1 0 1 0 0 .01 M11 3a1 1 0 1 0 0 .01 M5 13a1 1 0 1 0 0 .01",
+  structure: "M3 3h4v3H3z M9 7h4v3H9z M9 11h4v3H9z M5 6v6.5h4 M5 8.5h4",
+  bookmark: "M4.5 2.5h7v11L8 11l-3.5 2.5z",
+  hammer: "M3 13l6-6 M8 4l3-1.5 3 3L12.5 8.5 8 4z",
+  error: "M8 2.5a5.5 5.5 0 1 1 0 11a5.5 5.5 0 0 1 0-11z M6 6l4 4 M10 6l-4 4",
+  warning: "M8 2.5l6 10.5H2z M8 6.5v3 M8 11v.5",
+  dots: "M3 8h.01 M8 8h.01 M13 8h.01",
+  sparkle: "M8 2v12 M2 8h12",
+  list: "M3 4h10 M3 8h10 M3 12h10",
+  chevronDown: "M4 6l4 4 4-4",
+} as const;
+
+interface Props {
+  name: keyof typeof paths;
+  size?: number;
+}
+
+const { name, size = 16 } = Astro.props;
+---
+
+<svg class="ico" width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d={paths[name]}></path>
+</svg>
