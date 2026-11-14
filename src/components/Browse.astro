@@ -27,7 +27,14 @@ const tones: { id: Tone; label: string; color: string }[] = [
 ---
 
 <div class="browse wrap" data-browse data-editor={editor} data-page={PAGE}>
-  <aside class="filters" id="filters" aria-label="Filters">
+  <div class="filters-backdrop" data-filters-close hidden></div>
+  <aside class="filters" id="filters" aria-label="Filters" data-filters>
+    <div class="f-head">
+      <h2>Filters</h2>
+      <button type="button" class="icon-btn" data-filters-close aria-label="Close filters">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+      </button>
+    </div>
     <div class="f-search" role="search">
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
       <input type="search" data-side-search aria-label="Search themes" placeholder="Search themes" autocomplete="off" spellcheck="false" />
@@ -86,6 +93,10 @@ const tones: { id: Tone; label: string; color: string }[] = [
     </section>
 
     <button type="button" class="f-reset" data-reset hidden>Clear filters</button>
+    <div class="f-foot">
+      <button type="button" class="btn" data-reset>Clear</button>
+      <button type="button" class="btn btn-primary" data-filters-close>{"Show "}<span data-count-short>{families.length}</span>{" themes"}</button>
+    </div>
   </aside>
 
   <div>
@@ -108,15 +119,18 @@ const tones: { id: Tone; label: string; color: string }[] = [
 
     <section class="section" aria-labelledby="all-h">
       <div class="toolbar">
-        <div style="display:flex;align-items:baseline;gap:12px">
+        <div class="toolbar-title">
           <h2 id="all-h">All themes</h2>
           <span class="result-count" data-count aria-live="polite">{families.length} themes</span>
         </div>
-        <div style="display:flex;gap:8px">
-          <button type="button" class="btn filters-toggle" aria-controls="filters" aria-expanded="false" data-filters-toggle>Filters</button>
+        <div class="toolbar-actions">
+          <button type="button" class="btn filters-toggle" aria-controls="filters" aria-expanded="false" data-filters-toggle>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 4h12M4.5 8h7M7 12h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+            Filters<span class="f-badge" data-filter-badge hidden></span>
+          </button>
           <label class="visually-hidden" for="sort">Sort</label>
           <select id="sort" class="select" data-sort>
-            <option value="popular">Most popular</option>
+            <option value="popular">Popular</option>
             <option value="name">Name</option>
           </select>
         </div>

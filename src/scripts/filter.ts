@@ -41,7 +41,12 @@ if (root) {
   const count = root.querySelector<HTMLElement>("[data-count]");
   const empty = root.querySelector<HTMLElement>("[data-empty]");
   const more = root.querySelector<HTMLElement>("[data-more]");
-  const sidebarReset = root.querySelector<HTMLElement>(".filters [data-reset]");
+  const sidebarReset = root.querySelector<HTMLElement>(".filters > [data-reset]");
+  const panel = root.querySelector<HTMLElement>("[data-filters]");
+  const backdrop = root.querySelector<HTMLElement>(".filters-backdrop");
+  const toggle = root.querySelector<HTMLButtonElement>("[data-filters-toggle]");
+  const badge = root.querySelector<HTMLElement>("[data-filter-badge]");
+  const shortCount = root.querySelector<HTMLElement>("[data-count-short]");
   const sortSelect = root.querySelector<HTMLSelectElement>("[data-sort]");
   const form = document.querySelector<HTMLFormElement>("[data-search-form]");
   const input = document.querySelector<HTMLInputElement>("#q");
@@ -243,6 +248,7 @@ if (root) {
       shown = PAGE;
       renderGrid();
       if (count) count.textContent = `${results.length} ${results.length === 1 ? "theme" : "themes"}`;
+      if (shortCount) shortCount.textContent = String(results.length);
       if (empty) empty.hidden = results.length > 0;
     }
     for (const card of featuredSection?.querySelectorAll<HTMLElement>("[data-card]") ?? []) pickDomVariant(card);
@@ -250,6 +256,12 @@ if (root) {
     const active = filtersActive();
     if (featuredSection) featuredSection.hidden = active;
     if (sidebarReset) sidebarReset.hidden = !active;
+    // The search box is always in view, so the badge counts only the panel's filters.
+    const n = (state.kind ? 1 : 0) + (state.price ? 1 : 0) + state.tone.size;
+    if (badge) {
+      badge.hidden = n === 0;
+      badge.textContent = String(n);
+    }
     for (const button of root?.querySelectorAll<HTMLButtonElement>("[data-filter]") ?? []) {
       const key = button.dataset.filter;
       const value = button.dataset.value ?? "";
@@ -347,13 +359,34 @@ if (root) {
       return;
     }
 
-    const toggle = target.closest<HTMLButtonElement>("[data-filters-toggle]");
-    if (toggle) {
-      const panel = root.querySelector<HTMLElement>("#filters");
-      const open = !panel?.classList.contains("open");
-      panel?.classList.toggle("open", open);
-      toggle.setAttribute("aria-expanded", String(open));
+    if (target.closest("[data-filters-toggle]")) {
+      setPanel(!panel?.classList.contains("open"));
+      return;
     }
+    if (target.closest("[data-filters-close]")) setPanel(false);
+  });
+
+  /** On narrow screens the filters open as a drawer over the page. */
+  function setPanel(open: boolean): void {
+    if (!panel) return;
+    panel.classList.toggle("open", open);
+    if (backdrop) backdrop.hidden = !open;
+    document.documentElement.classList.toggle("filters-open", open);
+    toggle?.setAttribute("aria-expanded", String(open));
+    if (open) {
+      panel.querySelector<HTMLElement>("[data-filters-close]")?.focus();
+      void loadData();
+    } else if (panel.contains(document.activeElement)) {
+      toggle?.focus();
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && panel?.classList.contains("open")) setPanel(false);
+  });
+  // Leaving the drawer layout, for example by rotating a tablet, must not leave the page locked.
+  matchMedia("(min-width: 961px)").addEventListener("change", (e) => {
+    if (e.matches) setPanel(false);
   });
 
   sortSelect?.addEventListener("change", () => {
