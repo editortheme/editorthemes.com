@@ -40,6 +40,10 @@ The site is static and is served by Cloudflare Workers static assets:
 pnpm build && pnpm dlx wrangler deploy
 ```
 
+## License
+
+The code is released under the [MIT License](LICENSE).
+
 ## Themes
 
 Every theme belongs to its author. Colors shown on the site are approximations of each theme's editor palette. Follow the install links to get the real thing.
