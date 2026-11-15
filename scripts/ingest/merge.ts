@@ -115,6 +115,18 @@ interface Item extends SourceItem {
   weighted: number;
 }
 
+const EMAIL = /<?[\w.+-]+@[\w-]+(\.[\w-]+)+>?/g;
+
+/** Marketplace author fields often carry an email address; the site shows only the name. */
+function cleanAuthor(author: string): string {
+  return author
+    .replace(EMAIL, "")
+    .replace(/<[^>]*>?|\(\s*\)/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/^[\s,;:-]+|[\s,;:<-]+$/g, "")
+    .trim();
+}
+
 function load(source: string): Item[] {
   const file = join(CACHE, "out", `${source}.json`);
   if (!existsSync(file)) {
@@ -125,6 +137,8 @@ function load(source: string): Item[] {
   // Packages their authors marked as deprecated point people elsewhere; leave them out.
   return items.filter((i) => !/\bdeprecated\b/i.test(`${i.name} ${i.description.slice(0, 80)}`)).map((i) => ({
     ...i,
+    author: cleanAuthor(i.author),
+    description: i.description.replace(EMAIL, "").replace(/\s+([.,;:])/g, "$1"),
     key: nameKey(i.name),
     weighted: i.count * (WEIGHT[i.editor] ?? 1),
     variants: i.variants.map((v) => ({ ...v, name: v.name.replace(/\[[^\]]*\]\s*/g, "").trim() || v.name })),
