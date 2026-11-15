@@ -118,7 +118,14 @@ interface Item extends SourceItem {
 const EMAIL = /<?[\w.+-]+@[\w-]+(\.[\w-]+)+>?/g;
 
 /** Marketplace author fields often carry an email address; the site shows only the name. */
+// Long unbroken runs of letters and digits are access tokens pasted by mistake, e.g. "vsce publish -p <token>".
+const TOKEN_SOURCE = String.raw`\b(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[a-z])[A-Za-z0-9]{32,}\b`;
+const TOKEN = new RegExp(TOKEN_SOURCE, "g");
+const HAS_TOKEN = new RegExp(TOKEN_SOURCE);
+
 function cleanAuthor(author: string): string {
+  // A shell command is not a name.
+  if (/\b(vsce|npx|npm|git)\s+\w+/i.test(author) || HAS_TOKEN.test(author)) return "";
   return author
     .replace(EMAIL, "")
     .replace(/<[^>]*>?|\(\s*\)/g, "")
@@ -138,7 +145,7 @@ function load(source: string): Item[] {
   return items.filter((i) => !/\bdeprecated\b/i.test(`${i.name} ${i.description.slice(0, 80)}`)).map((i) => ({
     ...i,
     author: cleanAuthor(i.author),
-    description: i.description.replace(EMAIL, "").replace(/\s+([.,;:])/g, "$1"),
+    description: i.description.replace(EMAIL, "").replace(TOKEN, "").replace(/\s+([.,;:])/g, "$1"),
     key: nameKey(i.name),
     weighted: i.count * (WEIGHT[i.editor] ?? 1),
     variants: i.variants.map((v) => ({ ...v, name: v.name.replace(/\[[^\]]*\]\s*/g, "").trim() || v.name })),

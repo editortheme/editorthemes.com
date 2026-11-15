@@ -487759,7 +487759,7 @@
   "slug": "evergarden",
   "name": "Evergarden",
   "author": "Ignacio Carrera",
-  "description": "",
+  "description": "A subdued, warm, nature-inspired dark theme with soft greens and earthy tones. Ported from [Chroma's Evergarden](https://github.com/alecthomas/chroma/commit/) automatically via Claude AI Agent.",
   "repo": "nachokb/vscode-evergarden-theme",
   "homepage": "https://github.com/nachokb/vscode-evergarden-theme",
   "license": "MIT",
