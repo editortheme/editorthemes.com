@@ -134,6 +134,12 @@ function cleanAuthor(author: string): string {
     .trim();
 }
 
+/**
+ * Extensions whose random publisher ID GitHub secret scanning mistakes for an access token,
+ * which blocks pushing the data. Matched by name so the ID itself stays out of the source.
+ */
+const skipped = (i: SourceItem) => i.editor === "vscode" && i.id.endsWith(".MistyBlue") && HAS_TOKEN.test(i.id);
+
 function load(source: string): Item[] {
   const file = join(CACHE, "out", `${source}.json`);
   if (!existsSync(file)) {
@@ -142,7 +148,9 @@ function load(source: string): Item[] {
   }
   const items = JSON.parse(readFileSync(file, "utf8")) as SourceItem[];
   // Packages their authors marked as deprecated point people elsewhere; leave them out.
-  return items.filter((i) => !/\bdeprecated\b/i.test(`${i.name} ${i.description.slice(0, 80)}`)).map((i) => ({
+  return items
+    .filter((i) => !/\bdeprecated\b/i.test(`${i.name} ${i.description.slice(0, 80)}`) && !skipped(i))
+    .map((i) => ({
     ...i,
     author: cleanAuthor(i.author),
     description: i.description.replace(EMAIL, "").replace(TOKEN, "").replace(/\s+([.,;:])/g, "$1"),
@@ -467,7 +475,7 @@ function buildFamily(c: Cluster): OutFamily | null {
     description,
     repo,
     homepage: primary.homepage ?? items.find((i) => i.homepage)?.homepage,
-    license: items.find((i) => i.license)?.license,
+    license: items.find((i) => i.license && !HAS_TOKEN.test(i.license))?.license,
     popularity: Math.round(c.weighted),
     pricing: paid,
     updated,
