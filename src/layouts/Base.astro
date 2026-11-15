@@ -1,4 +1,5 @@
 ---
+import { ADD_THEME_URL, REPO } from "../lib/site";
 import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-500.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
@@ -17,7 +18,6 @@ interface Props {
 }
 
 const { title, description, searchAction = "/", nav } = Astro.props;
-const REPO = "https://github.com/editortheme/editorthemes.com";
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const fullTitle = title === "editorthemes" ? "editorthemes: color themes for every editor" : `${title} · editorthemes`;
 const themeCount = getFamilies().length;
@@ -88,7 +88,10 @@ const cardCode = await previewHtml("ts");
     <footer class="site-footer">
       <div class="wrap">
         <span>Themes belong to their authors. Colors are approximations of each theme's editor palette.</span>
-        <a href={REPO} rel="noopener">Source on GitHub</a>
+        <span class="footer-links">
+          <a href={ADD_THEME_URL} rel="noopener">Add a theme</a>
+          <a href={REPO} rel="noopener">Source on GitHub</a>
+        </span>
       </div>
     </footer>
     <div class="toast" role="status" aria-live="polite" data-toast></div>

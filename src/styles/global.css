@@ -257,6 +257,25 @@ kbd {
   padding-bottom: 32px;
 }
 
+.footer-links {
+  display: flex;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+}
+
+.footer-links a,
+.fix-theme a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+.fix-theme {
+  margin: 12px 2px 0;
+  color: var(--muted);
+}
+
 /* Browse layout */
 
 .browse {

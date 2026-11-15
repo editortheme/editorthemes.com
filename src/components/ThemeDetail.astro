@@ -2,6 +2,7 @@
 import "../styles/mockups.css";
 import { editorsFor, portsFor, variantSuffix, variantUrl } from "../data";
 import { installInfo, priceLabel } from "../lib/install";
+import { fixThemeUrl } from "../lib/site";
 import { related, type Match } from "../lib/related";
 import { snippets } from "../lib/snippets";
 import type { EditorId, Family, Pricing, Variant } from "../lib/types";
@@ -333,6 +334,10 @@ const paletteGroups = [
             )
           }
         </dl>
+        <p class="fix-theme">
+          Colors look wrong, or an editor is missing?{" "}
+          <a href={fixThemeUrl(family.name, new URL(`/themes/${family.slug}`, Astro.site ?? "https://editorthemes.com").href)} rel="noopener">Suggest a fix</a>
+        </p>
       </section>
     </div>
   </div>

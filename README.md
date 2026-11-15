@@ -15,6 +15,10 @@ pnpm check    # type check
 pnpm build    # static site in dist/
 ```
 
+## Adding a theme
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: `pnpm new-theme "Name" theme-file.json` creates the theme from its VS Code, TextMate or JetBrains file, then you add where it can be installed and open a pull request.
+
 ## Theme data
 
 - **Hand-curated themes** live in `src/data/themes/`, one file per theme family.

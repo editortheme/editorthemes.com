@@ -1,0 +1,43 @@
+name: Add a theme
+description: Suggest a theme that's missing from editorthemes.com.
+title: "Add "
+labels: ["add theme"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! You don't need to write any code. If you'd rather add it yourself, see [CONTRIBUTING.md](https://github.com/editortheme/editorthemes.com/blob/main/CONTRIBUTING.md); it takes one command.
+  - type: input
+    id: name
+    attributes:
+      label: Theme name
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: The theme's repository or marketplace page.
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: checkboxes
+    id: editors
+    attributes:
+      label: Editors it's available for
+      options:
+        - label: VS Code
+        - label: JetBrains IDEs
+        - label: Zed
+        - label: Neovim
+        - label: Vim
+        - label: Sublime Text
+        - label: Helix
+        - label: Emacs
+        - label: Xcode
+        - label: Visual Studio
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Install links for other editors, variants, or whether it's paid.

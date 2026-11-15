@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Add a theme yourself
+    url: https://github.com/editortheme/editorthemes.com/blob/main/CONTRIBUTING.md
+    about: One command turns a theme file into a preview on the site.

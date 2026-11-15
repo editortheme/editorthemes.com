@@ -1,0 +1,30 @@
+name: Fix a theme
+description: Colors look wrong, an install link is broken, or an editor is missing.
+labels: ["fix theme"]
+body:
+  - type: input
+    id: theme
+    attributes:
+      label: Theme page
+      placeholder: https://editorthemes.com/themes/...
+    validations:
+      required: true
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What's wrong
+      options:
+        - Colors don't match the real theme
+        - An editor is missing
+        - An install link or command is wrong
+        - The price is wrong
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: A screenshot of the theme in your editor helps a lot with color problems.
+    validations:
+      required: true
