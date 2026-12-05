@@ -1,5 +1,5 @@
 import { fullName } from "../data";
-import type { Editor, EditorId, Family, Variant } from "./types";
+import type { Editor, Family, Variant } from "./types";
 
 function list(names: string[]): string {
   if (names.length <= 1) return names.join("");
