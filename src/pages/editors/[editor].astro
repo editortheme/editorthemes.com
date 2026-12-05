@@ -13,11 +13,21 @@ interface Props {
 
 const { editor } = Astro.props;
 const count = familiesForEditor(editor.id).length;
+
+// Enhanced titles and descriptions for better SEO
+let title = `${editor.name} Themes`;
+let description = `${count} color themes for ${editor.name}, with live previews and install instructions.`;
+
+// For JetBrains, mention specific IDEs that people search for
+if (editor.id === "jetbrains") {
+  title = "JetBrains Themes: IntelliJ, CLion, PyCharm & More";
+  description = `${count} color themes for JetBrains IDEs including IntelliJ IDEA, CLion, PyCharm, WebStorm, GoLand, RustRover and more. Preview and install.`;
+}
 ---
 
 <Base
-  title={`${editor.name} themes`}
-  description={`${count} color themes for ${editor.name}, with live previews and install instructions.`}
+  title={title}
+  description={description}
   searchAction={`/editors/${editor.id}`}
   nav="editors"
 >

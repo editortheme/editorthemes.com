@@ -120,15 +120,29 @@ if (root) {
     }
 
     // Carry the editor choice to links that lead to other theme pages.
+    // Use canonical editor-specific URLs instead of query params
     for (const a of root?.querySelectorAll<HTMLAnchorElement>("[data-card-link], [data-variant-link]") ?? []) {
       const url = new URL(a.href);
-      url.searchParams.set("editor", id);
-      a.href = url.pathname + url.search;
+      // Convert /themes/family or /themes/family/variant to /editors/editor/family or /editors/editor/family/variant
+      const pathMatch = url.pathname.match(/^\/themes\/([^\/]+)(?:\/([^\/]+))?$/);
+      if (pathMatch) {
+        const [, family, variant] = pathMatch;
+        if (variant) {
+          a.href = `/editors/${id}/${family}/${variant}`;
+        } else {
+          a.href = `/editors/${id}/${family}`;
+        }
+      }
     }
 
-    const url = new URL(location.href);
-    url.searchParams.set("editor", id);
-    history.replaceState(null, "", url.pathname + url.search);
+    // Update URL to use canonical editor-specific URL or query param
+    const canonicalUrl = root?.dataset.canonicalUrl;
+    if (!canonicalUrl) {
+      // Not on an editor-specific page, use query param
+      const url = new URL(location.href);
+      url.searchParams.set("editor", id);
+      history.replaceState(null, "", url.pathname + url.search);
+    }
     if (remember) store(STORE_EDITOR, id);
   }
 

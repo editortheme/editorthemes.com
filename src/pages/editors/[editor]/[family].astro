@@ -1,0 +1,43 @@
+---
+import type { GetStaticPaths } from "astro";
+import ThemeDetail from "../../../components/ThemeDetail.astro";
+import Base from "../../../layouts/Base.astro";
+import { defaultVariant, editorsFor, getEditor, getFamilies } from "../../../data";
+import { detailMetaForEditor } from "../../../lib/meta";
+import type { Editor, Family } from "../../../lib/types";
+
+export const getStaticPaths = (() => {
+  const paths = [];
+  for (const family of getFamilies()) {
+    const availableEditors = editorsFor(family);
+    for (const editor of availableEditors) {
+      paths.push({
+        params: { editor: editor.id, family: family.slug },
+        props: { family, editor },
+      });
+    }
+  }
+  return paths;
+}) satisfies GetStaticPaths;
+
+interface Props {
+  family: Family;
+  editor: Editor;
+}
+
+const { family, editor } = Astro.props;
+const variant = defaultVariant(family);
+const meta = detailMetaForEditor(family, variant, editor);
+
+// Canonical URL for editor-specific pages
+const canonical = new URL(`/editors/${editor.id}/${family.slug}`, Astro.site);
+
+// Redirect query param based URLs to canonical
+if (Astro.url.pathname !== canonical.pathname) {
+  return Astro.redirect(canonical.pathname, 301);
+}
+---
+
+<Base title={meta.title} description={meta.description}>
+  <ThemeDetail family={family} variant={variant} initialEditor={editor.id} canonicalUrl={canonical.toString()} />
+</Base>

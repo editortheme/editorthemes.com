@@ -15,10 +15,12 @@ interface Props {
   /** Where the search box submits. Pages with a theme grid filter in place instead. */
   searchAction?: string;
   nav?: "themes" | "editors";
+  /** Custom canonical URL (overrides default) */
+  canonicalUrl?: string;
 }
 
-const { title, description, searchAction = "/", nav } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const { title, description, searchAction = "/", nav, canonicalUrl } = Astro.props;
+const canonical = canonicalUrl ? new URL(canonicalUrl) : new URL(Astro.url.pathname, Astro.site);
 const fullTitle = title === "editorthemes" ? "editorthemes: color themes for every editor" : `${title} · editorthemes`;
 const themeCount = getFamilies().length;
 const cardCode = await previewHtml("ts");

@@ -5,6 +5,7 @@ import Base from "../../../layouts/Base.astro";
 import { editorsFor, getFamilies } from "../../../data";
 import { detailMeta } from "../../../lib/meta";
 import type { Family, Variant } from "../../../lib/types";
+import { isEditorId } from "../../../data/editors";
 
 export const getStaticPaths = (() =>
   getFamilies().flatMap((family) =>
@@ -20,6 +21,15 @@ interface Props {
 
 const { family, variant } = Astro.props;
 const meta = detailMeta(family, variant, editorsFor(family));
+
+// Redirect ?editor= query params to canonical editor-specific URLs
+const editorParam = Astro.url.searchParams.get("editor");
+if (editorParam && isEditorId(editorParam)) {
+  const availableEditors = editorsFor(family);
+  if (availableEditors.some(e => e.id === editorParam)) {
+    return Astro.redirect(`/editors/${editorParam}/${family.slug}/${variant.slug}`, 301);
+  }
+}
 ---
 
 <Base title={meta.title} description={meta.description}>

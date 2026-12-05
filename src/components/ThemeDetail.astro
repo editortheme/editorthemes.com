@@ -18,13 +18,15 @@ import ThemeCard from "./ThemeCard.astro";
 interface Props {
   family: Family;
   variant: Variant;
+  initialEditor?: EditorId;
+  canonicalUrl?: string;
 }
 
-const { family, variant } = Astro.props;
+const { family, variant, initialEditor: propInitialEditor, canonicalUrl } = Astro.props;
 const editors = editorsFor(family);
 const first = editors[0];
 if (!first) throw new Error(`${family.slug} has no ports`);
-const initialEditor: EditorId = first.id;
+const initialEditor: EditorId = propInitialEditor && editors.some(e => e.id === propInitialEditor) ? propInitialEditor : first.id;
 const initialLang = "ts";
 
 const activateFor = (id: EditorId): string | undefined => {
@@ -103,7 +105,7 @@ const paletteGroups = [
 ];
 ---
 
-<div class="wrap detail" data-detail data-initial-editor={initialEditor}>
+<div class="wrap detail" data-detail data-initial-editor={initialEditor} data-canonical-url={canonicalUrl}>
   <nav aria-label="Breadcrumb">
     <ol class="crumbs">
       <li><a href="/">Themes</a></li>
