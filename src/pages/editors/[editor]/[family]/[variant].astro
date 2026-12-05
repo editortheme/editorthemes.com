@@ -33,16 +33,9 @@ interface Props {
 
 const { family, variant, editor } = Astro.props;
 const meta = detailMetaForEditor(family, variant, editor);
-
-// Canonical URL for editor-specific variant pages
-const canonical = new URL(`/editors/${editor.id}/${family.slug}/${variant.slug}`, Astro.site);
-
-// Redirect query param based URLs to canonical
-if (Astro.url.pathname !== canonical.pathname) {
-  return Astro.redirect(canonical.pathname, 301);
-}
+const canonical = new URL(`/editors/${editor.id}/${family.slug}/${variant.slug}`, Astro.site).toString();
 ---
 
-<Base title={meta.title} description={meta.description}>
-  <ThemeDetail family={family} variant={variant} initialEditor={editor.id} canonicalUrl={canonical.toString()} />
+<Base title={meta.title} description={meta.description} canonicalUrl={canonical}>
+  <ThemeDetail family={family} variant={variant} initialEditor={editor.id} canonicalUrl={canonical} />
 </Base>

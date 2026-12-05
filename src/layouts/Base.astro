@@ -40,6 +40,18 @@ const cardCode = await previewHtml("ts");
     <meta property="og:url" content={canonical} />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
+      // Fallback when the edge worker is not in front of the asset. Browsers
+      // follow this; curl follows the worker's 301. Editor ids match src/data/editors.ts.
+      (function () {
+        var editors = { vscode: 1, jetbrains: 1, zed: 1, neovim: 1, vim: 1, sublime: 1, helix: 1, emacs: 1, xcode: 1, visualstudio: 1 };
+        var editor = new URLSearchParams(location.search).get("editor");
+        var match = location.pathname.match(/^\/themes\/([^/]+)(?:\/([^/]+))?\/?$/);
+        if (!editor || !editors[editor] || !match) return;
+        var dest = "/editors/" + editor + "/" + match[1] + (match[2] ? "/" + match[2] : "");
+        fetch(dest).then(function (res) { if (res.ok) location.replace(dest); }).catch(function () {});
+      })();
+    </script>
+    <script is:inline>
       // Every card shows the same code sample, so pages carry it once and cards copy it in as they are parsed.
       customElements.define(
         "et-code",
