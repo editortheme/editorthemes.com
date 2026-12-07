@@ -175,6 +175,27 @@ export function installInfo(family: Family, variant: Variant, port: Port): Insta
   }
 }
 
+function webUrl(value?: string): URL | undefined {
+  const url = value ? URL.parse(value) : null;
+  if (url?.protocol === "https:" || url?.protocol === "http:") return url;
+}
+
+export function themeWebsite(family: Family, variant: Variant): URL | undefined {
+  const pricingUrl = family.pricing.model === "free" ? undefined : family.pricing.url;
+  const projectUrl = webUrl(family.homepage) ?? webUrl(family.repo) ?? webUrl(pricingUrl);
+  if (projectUrl) return projectUrl;
+
+  const ports = [...family.ports].sort((a, b) => Number(!!b.official) - Number(!!a.official));
+  for (const port of ports) {
+    const url = webUrl(port.url);
+    if (url) return url;
+  }
+  for (const port of ports) {
+    const url = webUrl(installInfo(family, variant, port).url);
+    if (url) return url;
+  }
+}
+
 export function priceLabel(p: Pricing): string {
   if (p.model === "free") return "Free";
   if (p.model === "paid") return p.price === "Paid" ? "Paid" : `Paid, ${p.price}`;

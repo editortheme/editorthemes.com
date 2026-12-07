@@ -1,7 +1,7 @@
 ---
 import "../styles/mockups.css";
 import { editorsFor, portsFor, variantSuffix, variantUrl } from "../data";
-import { installInfo, priceLabel } from "../lib/install";
+import { installInfo, priceLabel, themeWebsite } from "../lib/install";
 import { fixThemeUrl } from "../lib/site";
 import { related, type Match } from "../lib/related";
 import { snippets } from "../lib/snippets";
@@ -65,6 +65,7 @@ for (const e of editors) {
 }
 const otherVariants = family.variants.filter((v) => v.slug !== variant.slug);
 const editorNames = editors.map((e) => e.name).join(", ");
+const website = themeWebsite(family, variant);
 
 const uiChips: [string, string][] = [
   ["Background", variant.ui.bg],
@@ -303,6 +304,12 @@ const paletteGroups = [
               ))
             }
           </dd>
+          {website && (
+            <>
+              <dt>Website</dt>
+              <dd><a href={website.href} rel="nofollow">{website.hostname.replace(/^www\./, "")}</a></dd>
+            </>
+          )}
           {
             family.license && (
               <>
@@ -312,7 +319,7 @@ const paletteGroups = [
             )
           }
           {
-            family.repo && (
+            family.repo && URL.parse(family.repo)?.href !== website?.href && (
               <>
                 <dt>Source</dt>
                 <dd>
