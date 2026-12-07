@@ -35,6 +35,12 @@ if (editor.id === "jetbrains") {
     <div class="page-head" slot="head">
       <h1>{editor.name} themes</h1>
       <p>{editor.howTo}</p>
+      {editor.id === "neovim" && (
+        <p>
+          Looking for a different palette?{" "}
+          <a href="https://nvimcolors.com/" style="text-decoration: underline; text-underline-offset: 3px">Build your own Neovim colorscheme with Nvim Colors</a>.
+        </p>
+      )}
     </div>
   </Browse>
 </Base>
