@@ -1,0 +1,66 @@
+---
+import Base from "../layouts/Base.astro";
+import { defaultVariant, editorsFor, fullName, variantUrl } from "../data";
+import { DIRECTORY_PAGE_SIZE, directoryFamilies, directoryPageCount, directoryUrl } from "../lib/directory";
+
+interface Props { page: number }
+const { page } = Astro.props;
+const start = (page - 1) * DIRECTORY_PAGE_SIZE;
+const families = directoryFamilies.slice(start, start + DIRECTORY_PAGE_SIZE);
+const title = page === 1 ? "All editor themes" : `All editor themes — page ${page}`;
+const description = `Browse all ${directoryFamilies.length} editor themes alphabetically. Page ${page} of ${directoryPageCount}: ${families[0]!.name} to ${families.at(-1)!.name}, with links to every variant.`;
+const visiblePages = Array.from({ length: directoryPageCount }, (_, i) => i + 1)
+  .filter((n) => n === 1 || n === directoryPageCount || Math.abs(n - page) <= 2);
+const structuredData = [{
+  "@type": "CollectionPage", "@id": new URL(directoryUrl(page), Astro.site).href,
+  mainEntity: {
+    "@type": "ItemList", numberOfItems: directoryFamilies.length,
+    itemListElement: families.map((family, i) => ({
+      "@type": "ListItem", position: start + i + 1,
+      name: family.name, url: new URL(`/themes/${family.slug}`, Astro.site).href,
+    })),
+  },
+}];
+---
+
+<Base title={title} description={description} nav="themes" structuredData={structuredData}>
+  <div class="wrap directory">
+    <div class="page-head">
+      <h1>All editor themes</h1>
+      <p>{directoryFamilies.length.toLocaleString("en")} themes, A–Z. Every variant, with previews and install instructions.</p>
+      <p><a href="/">Search and filter themes</a>{" · "}<a href="/editors">Browse by editor</a></p>
+    </div>
+    <div class="section-head">
+      <h2>{families[0]!.name}{" — "}{families.at(-1)!.name}</h2>
+      <p>Themes {start + 1}–{start + families.length} of {directoryFamilies.length}</p>
+    </div>
+    <ul class="theme-directory">
+      {families.map((family) => (
+        <li class="panel directory-item">
+          <div class="directory-heading">
+            <i aria-hidden="true" style={`background:${defaultVariant(family).ui.bg};border-color:${defaultVariant(family).syntax.keyword}`} />
+            <h3><a href={`/themes/${family.slug}`}>{family.name}</a></h3>
+          </div>
+          <p class="muted">by {family.author}</p>
+          <p>{editorsFor(family).map((e) => e.shortName).join(" · ")}</p>
+          <ul class="directory-variants" aria-label={`${family.name} variants`}>
+            {family.variants.map((variant) => (
+              <li><a href={variantUrl(family, variant)}>{fullName(family, variant)}</a></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+    <nav class="pagination" aria-label="Theme directory pages">
+      {page > 1 && <a class="btn" href={directoryUrl(page - 1)} rel="prev">Previous</a>}
+      {visiblePages.map((n, i) => (
+        <>
+          {i > 0 && n - visiblePages[i - 1]! > 1 && <span aria-hidden="true">…</span>}
+          <a class="btn" href={directoryUrl(n)} aria-label={`Page ${n}`} aria-current={n === page ? "page" : undefined}>{n}</a>
+        </>
+      ))}
+      {page < directoryPageCount && <a class="btn" href={directoryUrl(page + 1)} rel="next">Next</a>}
+      <span class="muted">Page {page} of {directoryPageCount}</span>
+    </nav>
+  </div>
+</Base>

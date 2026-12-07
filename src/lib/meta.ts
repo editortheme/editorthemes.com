@@ -1,4 +1,4 @@
-import { fullName } from "../data";
+import { fullName, variantUrl } from "../data";
 import type { Editor, Family, Variant } from "./types";
 
 function list(names: string[]): string {
@@ -33,4 +33,29 @@ export function detailMetaForEditor(family: Family, variant: Variant, editor: Ed
   const description = `Install ${name}, a ${variant.kind} ${family.name} theme for ${editorDescriptor}. Live preview, color palette and install instructions.`;
   
   return { title, description };
+}
+
+export function detailStructuredData(family: Family, variant: Variant, editors: Editor[], site: URL | undefined): Record<string, unknown>[] {
+  const base = site ?? new URL("https://editorthemes.com");
+  const url = new URL(variantUrl(family, variant), base).href;
+  const familyUrl = new URL(`/themes/${family.slug}`, base).href;
+  const crumbs = [
+    { name: "Themes", item: new URL("/themes", base).href },
+    { name: family.name, item: familyUrl },
+    ...(variant.slug === family.defaultVariant ? [] : [{ name: fullName(family, variant), item: url }]),
+  ];
+  return [
+    {
+      "@type": "CreativeWork", "@id": `${url}#theme`, url,
+      name: fullName(family, variant), description: detailMeta(family, variant, editors).description,
+      author: { "@type": "Person", name: family.author },
+      keywords: [...family.tags, ...editors.map((e) => e.name)].join(", "),
+      mainEntityOfPage: { "@id": url },
+      ...(family.repo || family.homepage ? { sameAs: [family.homepage, family.repo].filter(Boolean) } : {}),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: crumbs.map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })),
+    },
+  ];
 }

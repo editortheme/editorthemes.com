@@ -1,10 +1,12 @@
 import type { APIRoute } from "astro";
 import { editors, editorsFor, getFamilies, variantUrl } from "../data";
+import { directoryPageCount, directoryUrl } from "../lib/directory";
 
 /** Every page on the site: now includes editor-specific theme pages for better SEO. */
 export const GET: APIRoute = ({ site }) => {
   const base = site?.toString().replace(/\/$/, "") ?? "https://editorthemes.com";
   const paths = ["/", "/editors", ...editors.map((e) => `/editors/${e.id}`)];
+  paths.push(...Array.from({ length: directoryPageCount }, (_, i) => directoryUrl(i + 1)));
   
   // Add all theme pages (default variant and non-default variants)
   for (const f of getFamilies()) {

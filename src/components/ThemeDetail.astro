@@ -108,7 +108,7 @@ const paletteGroups = [
 <div class="wrap detail" data-detail data-initial-editor={initialEditor} data-canonical-url={canonicalUrl}>
   <nav aria-label="Breadcrumb">
     <ol class="crumbs">
-      <li><a href="/">Themes</a></li>
+      <li><a href="/themes">Themes</a></li>
       <li><a href={variantUrl(family, family.variants.find((v) => v.slug === family.defaultVariant) ?? variant)}>{family.name}</a></li>
       {variant.slug !== family.defaultVariant && <li aria-current="page">{variantSuffix(family, variant) || variant.name}</li>}
     </ol>
@@ -117,7 +117,7 @@ const paletteGroups = [
   <div class="d-head">
     <div class="d-title">
       <h1>
-        {family.name}{variantSuffix(family, variant) && <span> {variantSuffix(family, variant)}</span>}
+        {family.name}{variantSuffix(family, variant) && <>{" "}<span>{variantSuffix(family, variant)}</span></>}
       </h1>
       {family.description && <p class="d-desc">{family.description}</p>}
       <div class="d-meta">
@@ -361,7 +361,7 @@ const paletteGroups = [
 
   <section class="section" style="margin-top:48px" aria-labelledby="similar-h">
     <div class="section-head">
-      <h2 id="similar-h">Similar themes for <span data-editor-name>{first.name}</span></h2>
+      <h2 id="similar-h">Similar themes for{" "}<span data-editor-name>{first.name}</span></h2>
       <p>Closest {variant.kind} palettes you can install in the same editor</p>
     </div>
     <div class="grid grid-sm" data-related="editor">

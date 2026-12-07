@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "check-themes": "node scripts/check-themes.ts",
+    "check-seo": "node scripts/check-seo.mjs",
     "new-theme": "node scripts/new-theme.ts",
     "ingest": "node scripts/ingest/vscode.ts && node scripts/ingest/jetbrains.ts && node scripts/ingest/zed.ts && node scripts/ingest/sublime.ts && node scripts/ingest/helix.ts && node scripts/ingest/vim.ts && node scripts/ingest/merge.ts"
   },

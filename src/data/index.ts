@@ -72,7 +72,7 @@ export function variantSuffix(family: Family, variant: Variant): string {
   const lower = name.toLowerCase();
   const familyLower = family.name.toLowerCase();
   // "Absolutely" in "Absolutely Theme" adds nothing.
-  if (lower === familyLower || familyLower.startsWith(`${lower} `)) return "";
+  if (lower === familyLower || familyLower.startsWith(`${lower} `) || familyLower.endsWith(` ${lower}`)) return "";
   if (!lower.startsWith(`${familyLower} `)) return name;
   const rest = name.slice(family.name.length).replace(/^[\s:–—-]+/, "");
   return /^\(.+\)$/.test(rest) ? rest.slice(1, -1) : rest;

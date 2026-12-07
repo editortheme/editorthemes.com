@@ -1466,6 +1466,19 @@ kbd {
 
 /* Editors index */
 
+.directory { padding-top: 32px; }
+.directory .page-head a, .directory-link a { text-decoration: underline; text-underline-offset: 3px; }
+.directory-link { margin-top: 24px; color: var(--muted); }
+.theme-directory { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; }
+.directory-item { padding: 20px; min-width: 0; overflow-wrap: anywhere; }
+.directory-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.directory-heading i { width: 20px; height: 20px; border: 3px solid; border-radius: 5px; flex: none; }
+.directory-heading h3 { font-size: 17px; }
+.directory-variants { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 13px; }
+.directory-variants a { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+.pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+.pagination [aria-current="page"] { background: var(--inv-bg); color: var(--inv-text); border-color: var(--inv-bg); }
+
 .editor-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));

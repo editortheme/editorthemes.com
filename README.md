@@ -13,6 +13,7 @@ pnpm install
 pnpm dev      # http://localhost:4321
 pnpm check    # type check
 pnpm build    # static site in dist/
+pnpm check-seo # verify metadata and crawl the built HTML directory (after build)
 ```
 
 ## Adding a theme
@@ -38,6 +39,20 @@ The site is static and is served by Cloudflare Workers static assets:
 
 ```sh
 pnpm build && pnpm dlx wrangler deploy
+```
+
+Cloudflare Redirect Rules run before the static assets. Keep these rules enabled in this order in the zone dashboard (all use **301** and preserve query strings):
+
+- **Remove trailing slash permanently**: match `(http.host in {"editorthemes.com" "www.editorthemes.com"} and http.request.uri.path ne "/" and ends_with(http.request.uri.path, "/"))`, target `concat("https://editorthemes.com", substring(http.request.uri.path, 0, -1))`.
+- **Redirect from WWW to root**: the existing HTTPS www redirect.
+- **HTTP to canonical HTTPS**: match `(http.host in {"editorthemes.com" "www.editorthemes.com"} and not ssl)`, target `concat("https://editorthemes.com", http.request.uri.path)`.
+
+The slash rule overrides Workers static assets' automatic 307 redirects. `/themes` and `/themes/page/2` onward provide a complete HTML directory; every variant is linked without JavaScript.
+
+Social metadata uses `public/social-preview.png` (1200 × 630), and `public/favicon.ico` complements the SVG icon. Regenerate them with Pillow and local IBM Plex font files:
+
+```sh
+python3 scripts/generate-site-images.py --sans /path/to/IBMPlexSans-Regular.ttf --mono /path/to/IBMPlexMono-Regular.ttf
 ```
 
 ## License

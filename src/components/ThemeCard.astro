@@ -55,7 +55,7 @@ const accent = (v: Variant) => `--sw-bg:${v.ui.bg};--sw-fg:${v.syntax.keyword}`;
     <div class="card-title">
       <h3>
         <a class="card-link" href={href(variant)} data-card-link>
-          {family.name}{variant.slug !== family.defaultVariant && size === "sm" && variantSuffix(family, variant) && <span class="muted"> {variantSuffix(family, variant)}</span>}
+          {family.name}{variant.slug !== family.defaultVariant && size === "sm" && variantSuffix(family, variant) && <>{" "}<span class="muted">{variantSuffix(family, variant)}</span></>}
         </a>
       </h3>
       <span class="card-tags">
