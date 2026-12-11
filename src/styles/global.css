@@ -1158,11 +1158,17 @@ kbd {
   color: var(--muted);
 }
 
-.d-meta a {
+.d-meta a,
+.d-terminal a {
   color: var(--text);
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
   text-underline-offset: 3px;
+}
+
+.d-terminal {
+  margin: -12px 0 20px;
+  color: var(--muted);
 }
 
 .d-desc {

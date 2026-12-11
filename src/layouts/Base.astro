@@ -1,4 +1,5 @@
 ---
+import { TERMINAL_THEMES_URL } from "../data/terminal-themes";
 import { ADD_THEME_URL, REPO } from "../lib/site";
 import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-500.css";
@@ -128,6 +129,7 @@ const jsonLd = JSON.stringify({
         <span>Themes belong to their authors. Colors are approximations of each theme's editor palette.</span>
         <span class="footer-links">
           <a href="/themes">All themes</a>
+          <a href={TERMINAL_THEMES_URL} rel="noopener">Terminal themes</a>
           <a href={ADD_THEME_URL} rel="noopener">Add a theme</a>
           <a href={REPO} rel="noopener">Source on GitHub</a>
         </span>
