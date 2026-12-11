@@ -8,6 +8,7 @@ import { register } from "node:module";
 
 register("./ingest/lib/resolve-ts.ts", import.meta.url);
 const { curated } = await import("../src/data/curated.ts");
+const { TERMINAL_THEMES_URL, terminalThemes } = await import("../src/data/terminal-themes.ts");
 const { contrast, isHex } = await import("../src/lib/color.ts");
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -59,9 +60,35 @@ for (const f of curated) {
   }
 }
 
+const SLUG_PART = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const terminalHome = URL.parse(TERMINAL_THEMES_URL);
+if (!terminalHome || terminalHome.protocol !== "https:" || terminalHome.hostname !== "terminalthemes.com" || terminalHome.pathname !== "/") {
+  problems.push(`terminal-themes: home URL should be https://terminalthemes.com`);
+}
+for (const [key, url] of Object.entries(terminalThemes)) {
+  const [familySlug, variantSlug, extra] = key.split("/");
+  if (!familySlug || !variantSlug || extra !== undefined || !SLUG_PART.test(familySlug) || !SLUG_PART.test(variantSlug)) {
+    problems.push(`terminal-themes: "${key}" should be "family-slug/variant-slug"`);
+    continue;
+  }
+  const family = curated.find((f) => f.slug === familySlug);
+  if (!family) {
+    problems.push(`terminal-themes: no curated theme "${familySlug}"`);
+    continue;
+  }
+  if (!family.variants.some((v) => v.slug === variantSlug)) {
+    problems.push(`terminal-themes: ${familySlug} has no variant "${variantSlug}"`);
+  }
+  const parsed = URL.parse(url);
+  if (!parsed || parsed.protocol !== "https:" || parsed.hostname !== "terminalthemes.com" || !parsed.pathname.startsWith("/themes/")) {
+    problems.push(`terminal-themes: "${key}" should be an https://terminalthemes.com/themes/... URL`);
+  }
+}
+
 if (problems.length) {
-  console.error(`Found ${problems.length} problem${problems.length === 1 ? "" : "s"} in src/data/themes:\n`);
+  console.error(`Found ${problems.length} problem${problems.length === 1 ? "" : "s"} in theme data:\n`);
   for (const problem of problems) console.error(`  ${problem}`);
   process.exit(1);
 }
-console.log(`${curated.length} curated themes look good.`);
+const linkCount = Object.keys(terminalThemes).length;
+console.log(`${curated.length} curated themes look good (${linkCount} terminal theme link${linkCount === 1 ? "" : "s"}).`);

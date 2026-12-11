@@ -1,6 +1,7 @@
 ---
 import "../styles/mockups.css";
 import { editorsFor, portsFor, variantSuffix, variantUrl } from "../data";
+import { TERMINAL_THEMES_NAME, terminalThemeUrl } from "../data/terminal-themes";
 import { installInfo, priceLabel, themeWebsite } from "../lib/install";
 import { fixThemeUrl } from "../lib/site";
 import { related, type Match } from "../lib/related";
@@ -66,6 +67,7 @@ for (const e of editors) {
 const otherVariants = family.variants.filter((v) => v.slug !== variant.slug);
 const editorNames = editors.map((e) => e.name).join(", ");
 const website = themeWebsite(family, variant);
+const terminalUrl = terminalThemeUrl(family.slug, variant.slug);
 
 const uiChips: [string, string][] = [
   ["Background", variant.ui.bg],
@@ -147,6 +149,14 @@ const paletteGroups = [
       {family.homepage && <a class="btn" href={family.homepage} rel="noopener">Website</a>}
     </div>
   </div>
+
+  {
+    terminalUrl && (
+      <p class="d-terminal">
+        Get this theme for your terminal on <a href={terminalUrl} rel="noopener">{TERMINAL_THEMES_NAME}</a>
+      </p>
+    )
+  }
 
   {
     family.variants.length > 1 && (
@@ -327,6 +337,14 @@ const paletteGroups = [
                     {family.repo.replace(/^https?:\/\/(www\.)?/, "")}
                   </a>
                 </dd>
+              </>
+            )
+          }
+          {
+            terminalUrl && (
+              <>
+                <dt>Terminal</dt>
+                <dd><a href={terminalUrl} rel="noopener">{TERMINAL_THEMES_NAME}</a></dd>
               </>
             )
           }
