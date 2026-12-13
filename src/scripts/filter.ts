@@ -53,6 +53,8 @@ const root = document.querySelector<HTMLElement>("[data-browse]");
 if (root) {
   const PAGE = Number(root.dataset.page ?? "48");
   const editor = root.dataset.editor ?? "";
+  const editorList = root.querySelector<HTMLElement>(".f-editors");
+  const editorRows = [...(editorList?.querySelectorAll<HTMLElement>("[data-editor-id]") ?? [])];
   const grid = root.querySelector<HTMLElement>("[data-grid]");
   const tpl = root.querySelector<HTMLTemplateElement>("template[data-card-tpl]");
   const featuredSection = root.querySelector<HTMLElement>("[data-featured-section]");
@@ -141,16 +143,11 @@ if (root) {
     return h;
   }
 
-  function priceOf(f: BrowseFamily): string {
-    return (editor && f.pe?.[editor]) || f.p;
+  function priceOf(f: BrowseFamily, id: string): string {
+    return f.pe?.[id] ?? f.p;
   }
 
-  function matches(f: BrowseFamily, editorIndex: number): boolean {
-    if (editorIndex >= 0 && !f.e.includes(editorIndex)) return false;
-    if (state.price) {
-      const p = priceOf(f);
-      if (p !== "freemium" && p !== state.price) return false;
-    }
+  function matches(f: BrowseFamily): boolean {
     if (!f.v.some((v) => lookMatches(v[2], v[3]))) return false;
     if (state.q) {
       const hay = haystack(f);
@@ -161,6 +158,43 @@ if (root) {
         .every((w) => hay.includes(w));
     }
     return true;
+  }
+
+  /** Each row counts the results its link would open, including editor-specific prices. */
+  function groupByEditor<T>(d: BrowseData, items: T[], familyOf: (item: T) => BrowseFamily): Map<string, T[]> {
+    const groups = new Map<string, T[]>([["", []]]);
+    for (const e of d.editors) groups.set(e.id, []);
+    function add(id: string, item: T, family: BrowseFamily): void {
+      const price = priceOf(family, id);
+      if (!state.price || price === "freemium" || price === state.price) groups.get(id)?.push(item);
+    }
+    for (const item of items) {
+      const family = familyOf(item);
+      add("", item, family);
+      for (const index of family.e) {
+        const e = d.editors[index];
+        if (e) add(e.id, item, family);
+      }
+    }
+    return groups;
+  }
+
+  function updateEditorCounts(groups: ReadonlyMap<string, readonly unknown[]>): void {
+    if (!editorList) return;
+    const rows = editorRows.map((row) => {
+      const id = row.dataset.editorId ?? "";
+      const total = groups.get(id)?.length ?? 0;
+      const label = row.querySelector(".count");
+      if (label && label.textContent !== String(total)) label.textContent = String(total);
+      // Keep "All editors" first even if an editor has a different pricing model.
+      return { row, order: id ? total : Infinity };
+    });
+    // Start from the server order on each update so ties stay stable across filter changes.
+    rows.sort((a, b) => b.order - a.order);
+    rows.forEach(({ row }, i) => {
+      const current = editorList.children[i];
+      if (current && current !== row) editorList.insertBefore(row, current);
+    });
   }
 
   /** The variant to show: a swatch the visitor picked, else the color match, else the first that fits. */
@@ -261,7 +295,7 @@ if (root) {
     }
     const tags = card.querySelector(".card-tags");
     if (tags) {
-      const price = priceOf(f);
+      const price = priceOf(f, editor);
       tags.replaceChildren(
         ...[
           f.f ? tag("Featured", "tag-outline") : null,
@@ -338,19 +372,22 @@ if (root) {
     if (more) more.hidden = results.length <= shown;
   }
 
-  function rankByColor(editorIndex: number): BrowseFamily[] {
-    if (!data || !state.color) return [];
-    prepareLabs(data);
+  function rankByColor(d: BrowseData): BrowseFamily[] {
+    prepareLabs(d);
     const q = oklab(state.color);
     const scored: ColorHit[] = [];
-    for (let i = 0; i < data.families.length; i++) {
-      const f = data.families[i];
-      if (!f || !matches(f, editorIndex)) continue;
+    for (let i = 0; i < d.families.length; i++) {
+      const f = d.families[i];
+      if (!f || !matches(f)) continue;
       const hit = colorHit(f, i, q);
       if (hit) scored.push(hit);
     }
     scored.sort((a, b) => a.distance - b.distance || a.index - b.index);
-    const kept = scored.slice(0, closestCount(scored.map((hit) => hit.distance)));
+    // Score and sort once, then apply the closest-match cutoff to each editor independently.
+    const groups = groupByEditor(d, scored, (hit) => hit.family);
+    for (const hits of groups.values()) hits.length = closestCount(hits.map((hit) => hit.distance));
+    updateEditorCounts(groups);
+    const kept = groups.get(editor) ?? [];
     matchBySlug = new Map(kept.map((hit) => [hit.family.s, hit]));
     if (state.sort === "name") kept.sort((a, b) => a.family.n.localeCompare(b.family.n));
     else if (state.sort === "popular") kept.sort((a, b) => a.index - b.index);
@@ -359,13 +396,14 @@ if (root) {
 
   function apply(): void {
     if (data) {
-      const editorIndex = editor ? data.editors.findIndex((e) => e.id === editor) : -1;
       if (state.color) {
-        results = rankByColor(editorIndex);
+        results = rankByColor(data);
       } else {
         matchBySlug = new Map();
-        results = data.families.filter((f) => matches(f, editorIndex));
-        if (state.sort === "name") results = [...results].sort((a, b) => a.n.localeCompare(b.n));
+        const groups = groupByEditor(data, data.families.filter(matches), (f) => f);
+        updateEditorCounts(groups);
+        results = groups.get(editor) ?? [];
+        if (state.sort === "name") results.sort((a, b) => a.n.localeCompare(b.n));
       }
       shown = PAGE;
       renderGrid();

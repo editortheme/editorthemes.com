@@ -11,6 +11,9 @@ const { editor } = Astro.props;
 const families = editor ? familiesForEditor(editor) : getFamilies();
 const featured = featuredFamilies().filter((f) => families.includes(f));
 const total = getFamilies().length;
+const editorRows = editors
+  .map((e) => ({ ...e, count: familiesForEditor(e.id).length }))
+  .sort((a, b) => b.count - a.count);
 // The rest of the grid is rendered in the browser from /data/themes.json when needed.
 const PAGE = 48;
 const sample = families[0];
@@ -42,17 +45,17 @@ const tones: { id: Tone; label: string; color: string }[] = [
     <section class="f-group">
       <h2>Editor</h2>
       <ul class="f-editors">
-        <li>
+        <li data-editor-id="">
           <a href="/" aria-current={editor ? undefined : "page"} data-keep-query>
             <span>All editors</span><span class="count">{total}</span>
           </a>
         </li>
         {
-          editors.map((e) => (
-            <li>
+          editorRows.map((e) => (
+            <li data-editor-id={e.id}>
               <a href={`/editors/${e.id}`} aria-current={editor === e.id ? "page" : undefined} data-keep-query>
                 <span>{e.name}</span>
-                <span class="count">{familiesForEditor(e.id).length}</span>
+                <span class="count">{e.count}</span>
               </a>
             </li>
           ))
