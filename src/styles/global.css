@@ -201,28 +201,28 @@ kbd {
   width: min(360px, 40vw);
 }
 
-.search input {
+.search > input {
   width: 100%;
   height: 36px;
-  padding: 0 40px 0 12px;
+  padding: 0 76px 0 12px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
   font-size: 15px;
 }
 
-.search input::placeholder {
+.search > input::placeholder {
   color: var(--muted);
 }
 
-.search input:focus {
+.search > input:focus {
   outline: none;
   border-color: var(--text);
 }
 
 .search kbd {
   position: absolute;
-  right: 8px;
+  right: 40px;
   top: 50%;
   transform: translateY(-50%);
   min-width: 22px;
@@ -236,8 +236,170 @@ kbd {
   pointer-events: none;
 }
 
-.search input:focus + kbd {
+.search > input:focus + kbd {
   display: none;
+}
+
+.search > input::-webkit-search-cancel-button {
+  appearance: none;
+  display: none;
+}
+
+/* Find themes by a background, accent, or syntax color. */
+
+.color-find {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+}
+
+.color-find-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.color-find-btn:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
+.color-find-btn.is-set {
+  border-color: transparent;
+  background: var(--picked);
+  box-shadow: inset 0 0 0 1px rgb(127 127 127 / 0.45);
+}
+
+.color-find-btn.is-set .color-find-icon {
+  display: none;
+}
+
+.color-find-clear {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* A slightly larger hit target that stays on the corner, off the middle of the swatch. */
+.color-find-clear::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+}
+
+.color-find-clear[hidden] {
+  display: none;
+}
+
+.color-find-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  display: grid;
+  gap: 10px;
+  width: 248px;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.16);
+}
+
+.color-find-panel[hidden] {
+  display: none;
+}
+
+.color-find-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.color-find-row {
+  display: flex;
+  gap: 8px;
+}
+
+.color-find-row input[type="color"] {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.color-find-row input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-find-row input[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: 3px;
+}
+
+.color-find-hex {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.color-find-hex:focus {
+  outline: none;
+  border-color: var(--text);
+}
+
+.color-find-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.color-find-presets button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.35),
+    0 0 0 1px rgb(0 0 0 / 0.45);
+}
+
+.color-find-presets button[aria-pressed="true"] {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.35),
+    0 0 0 1px rgb(0 0 0 / 0.45),
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--text);
 }
 
 /* Footer */
@@ -619,6 +781,34 @@ kbd {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.card-match {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.card-match[hidden] {
+  display: none;
+}
+
+.card-match i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(127 127 127 / 0.35);
+}
+
+.card-match span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .card-foot {
@@ -1552,6 +1742,10 @@ kbd {
 
   .search kbd {
     display: none;
+  }
+
+  .search > input {
+    padding-right: 40px;
   }
 
   .browse {

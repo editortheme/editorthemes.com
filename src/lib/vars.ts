@@ -4,6 +4,36 @@ import type { SyntaxColors, UiColors, Variant } from "./types";
 const UI: (keyof UiColors)[] = ["bg", "sidebar", "panel", "fg", "muted", "border", "selection", "line", "cursor", "accent", "red", "green", "yellow", "blue", "magenta", "cyan"];
 const SYNTAX: (keyof SyntaxColors)[] = ["comment", "keyword", "string", "number", "function", "type", "variable", "constant", "operator", "tag", "attribute", "punctuation"];
 
+export interface MatchRole {
+  /** Index into the packed color string (`packColors`). */
+  index: number;
+  label: string;
+  /** Added to OKLab distance so an equal match prefers earlier roles. */
+  bias: number;
+}
+
+function matchRole(key: keyof UiColors | keyof SyntaxColors, label: string, bias: number): MatchRole {
+  const uiAt = (UI as readonly string[]).indexOf(key);
+  if (uiAt >= 0) return { index: uiAt, label, bias };
+  const synAt = (SYNTAX as readonly string[]).indexOf(key);
+  if (synAt >= 0) return { index: UI.length + synAt, label, bias };
+  throw new Error(`Unknown color role: ${key}`);
+}
+
+/**
+ * Colors the browse color search compares. Background wins a tie, then the accent
+ * (the status-bar color in the previews), then the syntax colors people notice.
+ */
+export const MATCH_ROLES: readonly MatchRole[] = [
+  matchRole("bg", "background", 0),
+  matchRole("accent", "accent", 0.01),
+  matchRole("keyword", "keyword", 0.02),
+  matchRole("function", "function", 0.03),
+  matchRole("string", "string", 0.04),
+  matchRole("type", "type", 0.05),
+  matchRole("number", "number", 0.05),
+];
+
 /** All colors of a variant as one string of 28 six-digit hex values, for data attributes and JSON. */
 export function packColors(v: Variant): string {
   return [...UI.map((k) => v.ui[k]), ...SYNTAX.map((k) => v.syntax[k])].map((c) => c.slice(1, 7)).join("");

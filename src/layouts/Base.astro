@@ -1,5 +1,6 @@
 ---
 import { TERMINAL_THEMES_URL } from "../data/terminal-themes";
+import { COLOR_PRESETS } from "../lib/color-match";
 import { ADD_THEME_URL, REPO } from "../lib/site";
 import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-500.css";
@@ -110,6 +111,34 @@ const jsonLd = JSON.stringify({
           <label class="visually-hidden" for="q">Search themes</label>
           <input id="q" name="q" type="search" placeholder={`Search ${themeCount} themes`} autocomplete="off" spellcheck="false" />
           <kbd aria-hidden="true">/</kbd>
+          <div class="color-find" data-color-find>
+            <button type="button" class="color-find-btn" aria-expanded="false" aria-controls="color-find-panel" aria-label="Find themes by color" title="Find by color">
+              <svg class="color-find-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m2 22 1-1h3l9-9"></path>
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 21v-3l9-9"></path>
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3L15 6"></path>
+              </svg>
+            </button>
+            <button type="button" class="color-find-clear" data-color-clear aria-label="Clear color" hidden>
+              <svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+            </button>
+            <div id="color-find-panel" class="color-find-panel" role="dialog" aria-label="Find themes by color" hidden>
+              <p class="color-find-note">Background, accent, or syntax.</p>
+              <div class="color-find-row">
+                <input type="color" aria-label="Pick a color" value="#1a1b26" />
+                <input type="text" class="color-find-hex" aria-label="Hex color" placeholder="#1a1b26" maxlength="7" spellcheck="false" autocapitalize="off" autocomplete="off" />
+              </div>
+              <div class="color-find-presets" role="group" aria-label="Preset colors">
+                {
+                  COLOR_PRESETS.map((preset) => (
+                    <button type="button" data-preset={preset.hex} aria-pressed="false" aria-label={`${preset.name}, ${preset.hex}`} title={preset.name} style={`background:${preset.hex}`} />
+                  ))
+                }
+              </div>
+              <button type="button" class="f-reset" data-color-clear>Clear color</button>
+            </div>
+            <input type="hidden" name="color" value="" disabled data-color-value />
+          </div>
         </form>
         <a class="gh-link" href={REPO} rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub">
           <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true">

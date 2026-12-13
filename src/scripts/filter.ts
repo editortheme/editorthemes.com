@@ -2,10 +2,16 @@
  * Browse pages: filters, search and sorting over the full theme index. The page ships the
  * first cards as HTML; the index (/data/themes.json) is fetched on the first interaction,
  * or right away when the URL already carries filters, and further cards are built from it.
+ *
+ * A color (`?color=rrggbb`) ranks the themes that pass the other filters by OKLab distance
+ * and keeps the closest ones. Lab values are computed once, the first time a color is used.
  */
-import type { BrowseData, BrowseFamily } from "../lib/browse";
-import { packedVars } from "../lib/vars";
+import type { BrowseData, BrowseFamily, BrowseVariant } from "../lib/browse";
+import { oklab } from "../lib/color";
+import { bestRole, closestCount, normalizeHex, roleLabs } from "../lib/color-match";
+import { MATCH_ROLES, packedVars } from "../lib/vars";
 import { selectVariant } from "./cards";
+import { mountColorFind, type ColorFind } from "./color-find";
 
 type Key = "kind" | "price" | "tone";
 
@@ -15,6 +21,18 @@ interface State {
   price: string;
   tone: Set<string>;
   sort: string;
+  /** `#rrggbb`, or empty when no color is chosen. */
+  color: string;
+}
+
+interface ColorHit {
+  family: BrowseFamily;
+  /** Position in the popularity-sorted index, used as a tie-break. */
+  index: number;
+  distance: number;
+  label: string;
+  variant: number;
+  hex: string;
 }
 
 function isBrowseData(v: unknown): v is BrowseData {
@@ -54,14 +72,19 @@ if (root) {
   const searchInputs = [input, sideInput].filter((i): i is HTMLInputElement => i !== null);
 
   const params = new URLSearchParams(location.search);
+  const color = normalizeHex(params.get("color") ?? "") ?? "";
+  const sortParam = params.get("sort") ?? "";
   const state: State = {
     q: params.get("q") ?? "",
     kind: params.get("kind") ?? "",
     price: params.get("price") ?? "",
     tone: new Set((params.get("tone") ?? "").split(",").filter(Boolean)),
-    sort: params.get("sort") ?? "popular",
+    sort: sortParam === "name" || sortParam === "popular" ? sortParam : color ? "closest" : "popular",
+    color,
   };
   for (const i of searchInputs) i.value = state.q;
+  const closestOption = sortSelect?.querySelector<HTMLOptionElement>("option[value=closest]");
+  if (closestOption) closestOption.hidden = state.color === "";
   if (sortSelect) sortSelect.value = state.sort;
 
   let data: BrowseData | null = null;
@@ -70,11 +93,44 @@ if (root) {
   /** Variants picked with a swatch, by family slug, so re-rendering keeps them. */
   const picked = new Map<string, string>();
   const haystacks = new WeakMap<BrowseFamily, string>();
+  const labCache = new WeakMap<BrowseVariant, Float32Array | null>();
+  let labsReady = false;
+  /** Why a family is in the color results, keyed by slug. */
+  let matchBySlug = new Map<string, ColorHit>();
 
   const lookMatches = (kind: string, tone: string): boolean =>
     (!state.kind || kind === state.kind) && (state.tone.size === 0 || state.tone.has(tone));
-  const filtersActive = (): boolean => state.q !== "" || state.kind !== "" || state.price !== "" || state.tone.size > 0;
+  const filtersActive = (): boolean => state.q !== "" || state.kind !== "" || state.price !== "" || state.tone.size > 0 || state.color !== "";
   const lookFiltering = (): boolean => state.kind !== "" || state.tone.size > 0;
+
+  const colorRoot = document.querySelector<HTMLElement>("[data-color-find]");
+  let colorControl: ColorFind | null = null;
+  if (colorRoot) {
+    colorControl = mountColorFind(colorRoot, { color: state.color || null, onChange: setSearchColor });
+    colorRoot.addEventListener("pointerdown", () => {
+      void loadData().then((d) => {
+        if (d) prepareLabs(d);
+      });
+    });
+  }
+
+  function prepareLabs(d: BrowseData): void {
+    if (labsReady) return;
+    for (const f of d.families) for (const v of f.v) labCache.set(v, roleLabs(v[4]));
+    labsReady = true;
+  }
+
+  function setSearchColor(next: string | null): void {
+    const hex = next ?? "";
+    if (hex === state.color) return;
+    const had = state.color !== "";
+    state.color = hex;
+    if (hex && !had && state.sort === "popular") state.sort = "closest";
+    if (!hex && state.sort === "closest") state.sort = "popular";
+    picked.clear();
+    colorControl?.setColor(hex || null);
+    updateSoon();
+  }
 
   function haystack(f: BrowseFamily): string {
     let h = haystacks.get(f);
@@ -107,7 +163,7 @@ if (root) {
     return true;
   }
 
-  /** The variant to show: the picked one if it fits the look filters, else the first that does. */
+  /** The variant to show: a swatch the visitor picked, else the color match, else the first that fits. */
   function variantIndex(f: BrowseFamily): number {
     const fits = (i: number) => {
       const v = f.v[i];
@@ -115,9 +171,36 @@ if (root) {
     };
     const pick = f.v.findIndex((v) => v[0] === picked.get(f.s));
     if (pick >= 0 && fits(pick)) return pick;
+    const match = matchBySlug.get(f.s);
+    if (match && fits(match.variant)) return match.variant;
     if (!lookFiltering()) return f.d;
     const first = f.v.findIndex((_, i) => fits(i));
     return first >= 0 ? first : f.d;
+  }
+
+  /** Best color match among variants that pass the appearance filters. */
+  function colorHit(f: BrowseFamily, index: number, q: readonly [number, number, number]): ColorHit | null {
+    let best: ColorHit | null = null;
+    for (let i = 0; i < f.v.length; i++) {
+      const v = f.v[i];
+      if (!v || !lookMatches(v[2], v[3])) continue;
+      const labs = labCache.get(v);
+      if (!labs) continue;
+      const score = bestRole(labs, q);
+      if (!best || score.distance < best.distance) {
+        const role = MATCH_ROLES[score.role];
+        const start = (role?.index ?? 0) * 6;
+        best = {
+          family: f,
+          index,
+          distance: score.distance,
+          label: role?.label ?? "color",
+          variant: i,
+          hex: `#${v[4].slice(start, start + 6).toLowerCase()}`,
+        };
+      }
+    }
+    return best;
   }
 
   const query = editor ? `?editor=${editor}` : "";
@@ -161,6 +244,21 @@ if (root) {
     }
     const sub = card.querySelector(".card-sub");
     if (sub) sub.textContent = f.a;
+    const matchEl = card.querySelector<HTMLElement>("[data-match]");
+    const match = matchBySlug.get(f.s);
+    if (matchEl) {
+      if (match && state.color) {
+        matchEl.hidden = false;
+        const dot = document.createElement("i");
+        dot.style.background = match.hex;
+        const text = document.createElement("span");
+        text.textContent = `Matches ${match.label}`;
+        matchEl.replaceChildren(dot, text);
+      } else {
+        matchEl.hidden = true;
+        matchEl.replaceChildren();
+      }
+    }
     const tags = card.querySelector(".card-tags");
     if (tags) {
       const price = priceOf(f);
@@ -240,16 +338,52 @@ if (root) {
     if (more) more.hidden = results.length <= shown;
   }
 
+  function rankByColor(editorIndex: number): BrowseFamily[] {
+    if (!data || !state.color) return [];
+    prepareLabs(data);
+    const q = oklab(state.color);
+    const scored: ColorHit[] = [];
+    for (let i = 0; i < data.families.length; i++) {
+      const f = data.families[i];
+      if (!f || !matches(f, editorIndex)) continue;
+      const hit = colorHit(f, i, q);
+      if (hit) scored.push(hit);
+    }
+    scored.sort((a, b) => a.distance - b.distance || a.index - b.index);
+    const kept = scored.slice(0, closestCount(scored.map((hit) => hit.distance)));
+    matchBySlug = new Map(kept.map((hit) => [hit.family.s, hit]));
+    if (state.sort === "name") kept.sort((a, b) => a.family.n.localeCompare(b.family.n));
+    else if (state.sort === "popular") kept.sort((a, b) => a.index - b.index);
+    return kept.map((hit) => hit.family);
+  }
+
   function apply(): void {
     if (data) {
       const editorIndex = editor ? data.editors.findIndex((e) => e.id === editor) : -1;
-      results = data.families.filter((f) => matches(f, editorIndex));
-      if (state.sort === "name") results = [...results].sort((a, b) => a.n.localeCompare(b.n));
+      if (state.color) {
+        results = rankByColor(editorIndex);
+      } else {
+        matchBySlug = new Map();
+        results = data.families.filter((f) => matches(f, editorIndex));
+        if (state.sort === "name") results = [...results].sort((a, b) => a.n.localeCompare(b.n));
+      }
       shown = PAGE;
       renderGrid();
-      if (count) count.textContent = `${results.length} ${results.length === 1 ? "theme" : "themes"}`;
+      const noun = results.length === 1 ? "theme" : "themes";
+      if (count) {
+        count.textContent = state.color ? `${results.length} closest ${noun}` : `${results.length} ${noun}`;
+        count.title = state.color ? "Closest matches for the chosen color" : "";
+      }
       if (shortCount) shortCount.textContent = String(results.length);
       if (empty) empty.hidden = results.length > 0;
+    }
+    const heading = root?.querySelector("#all-h");
+    if (heading) heading.textContent = state.color ? "Closest themes" : "All themes";
+    const closestOption = sortSelect?.querySelector<HTMLOptionElement>("option[value=closest]");
+    if (closestOption) closestOption.hidden = state.color === "";
+    if (sortSelect) {
+      const want = state.sort === "closest" && state.color === "" ? "popular" : state.sort;
+      if (sortSelect.value !== want) sortSelect.value = want;
     }
     for (const card of featuredSection?.querySelectorAll<HTMLElement>("[data-card]") ?? []) pickDomVariant(card);
 
@@ -285,13 +419,25 @@ if (root) {
     }
   }
 
+  // Dragging the color input fires many events; paint the new order once per frame.
+  let colorFrame = 0;
+  function updateSoon(): void {
+    if (colorFrame) return;
+    colorFrame = requestAnimationFrame(() => {
+      colorFrame = 0;
+      update();
+    });
+  }
+
   function queryString(): string {
     const p = new URLSearchParams();
     if (state.q) p.set("q", state.q);
     if (state.kind) p.set("kind", state.kind);
     if (state.price) p.set("price", state.price);
     if (state.tone.size) p.set("tone", [...state.tone].join(","));
-    if (state.sort !== "popular") p.set("sort", state.sort);
+    if (state.color) p.set("color", state.color.slice(1));
+    // Closest is implied by `color`. Popular is written only so it can override that.
+    if (state.sort === "name" || (state.sort === "popular" && state.color)) p.set("sort", state.sort);
     const s = p.toString();
     return s ? `?${s}` : "";
   }
@@ -337,6 +483,10 @@ if (root) {
       state.kind = "";
       state.price = "";
       state.tone.clear();
+      state.color = "";
+      if (state.sort === "closest") state.sort = "popular";
+      picked.clear();
+      colorControl?.setColor(null);
       for (const i of searchInputs) i.value = "";
       update();
       return;
@@ -382,7 +532,11 @@ if (root) {
   }
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && panel?.classList.contains("open")) setPanel(false);
+    if (e.key !== "Escape" || !panel?.classList.contains("open")) return;
+    // The color popover handles Escape itself and stops the event.
+    const colorPanel = document.querySelector<HTMLElement>(".color-find-panel");
+    if (colorPanel && !colorPanel.hidden) return;
+    setPanel(false);
   });
   // Leaving the drawer layout, for example by rotating a tablet, must not leave the page locked.
   matchMedia("(min-width: 961px)").addEventListener("change", (e) => {
@@ -406,4 +560,5 @@ if (root) {
   }
 
   if (filtersActive() || state.sort !== "popular") update();
+  else if (params.get("color")) syncUrl();
 }
