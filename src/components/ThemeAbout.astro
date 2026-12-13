@@ -1,0 +1,37 @@
+---
+import type { FamilyAbout } from "../lib/family-seo";
+
+interface Props {
+  about: FamilyAbout;
+  part: "intro" | "faq";
+}
+
+const { about, part } = Astro.props;
+---
+
+{
+  part === "intro" && (
+    <section class="theme-about" aria-labelledby="about-h">
+      <h2 id="about-h">{about.heading}</h2>
+      {about.intro.map((paragraph) => (
+        <p>{paragraph.map((piece) => (piece.href ? <a href={piece.href}>{piece.text}</a> : piece.text))}</p>
+      ))}
+    </section>
+  )
+}
+
+{
+  part === "faq" && (
+    <section class="section theme-faq" id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">{about.faqHeading}</h2>
+      <div class="faq">
+        {about.faqs.map((faq) => (
+          <div>
+            <h3>{faq.question}</h3>
+            <p>{faq.answer.map((piece) => (piece.href ? <a href={piece.href}>{piece.text}</a> : piece.text))}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}

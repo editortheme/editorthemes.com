@@ -1365,6 +1365,85 @@ kbd {
   max-width: 72ch;
 }
 
+.d-hub {
+  margin: -8px 0 18px;
+}
+
+.d-hub a,
+.theme-about a,
+.theme-faq a,
+.related-links a,
+.popular-themes a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.theme-about {
+  display: grid;
+  gap: 10px;
+  max-width: 72ch;
+  margin: 4px 0 28px;
+}
+
+.theme-about p,
+.theme-faq .faq p {
+  color: var(--muted);
+}
+
+.theme-faq {
+  max-width: 72ch;
+  margin-top: 48px;
+}
+
+.theme-faq .faq {
+  display: grid;
+  gap: 16px;
+}
+
+.theme-faq .faq h3 {
+  font-size: 15px;
+}
+
+.theme-faq .faq p {
+  margin-top: 4px;
+}
+
+.related-links {
+  display: grid;
+  gap: 8px;
+}
+
+.related-links li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.related-links span {
+  color: var(--muted);
+}
+
+.popular-themes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-top: 12px;
+}
+
+.popular-themes h2 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.popular-themes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
 .d-actions {
   display: flex;
   flex-wrap: wrap;

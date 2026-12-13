@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
 import Browse from "../../components/Browse.astro";
+import PopularThemes from "../../components/PopularThemes.astro";
 import Base from "../../layouts/Base.astro";
 import { editors, familiesForEditor } from "../../data";
 import type { Editor } from "../../lib/types";
@@ -47,6 +48,7 @@ if (editor.id === "jetbrains") {
           <a href="https://nvimcolors.com/" style="text-decoration: underline; text-underline-offset: 3px">Build your own Neovim colorscheme with Nvim Colors</a>.
         </p>
       )}
+      <PopularThemes editor={editor.id} />
     </div>
   </Browse>
 </Base>

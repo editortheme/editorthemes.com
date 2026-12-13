@@ -49,6 +49,47 @@ for (const [path, name] of [["/themes/monokai-pro", "Monokai Pro"], ["/themes/to
   assert.equal(h1, name);
   assert.match(html, /Similar themes for <span data-editor-name>/);
 }
+
+const tuned = [
+  ["/themes/dracula", "Dracula Theme for VS Code, JetBrains, Neovim & more", "Dracula by Zeno Rocha: 2 variants, dark and light (Alucard), for 10 editors including VS Code, JetBrains and Neovim. Preview the palette and install.", "What is the Dracula theme?"],
+  ["/themes/atom-one", "One Dark Theme (Atom One) for VS Code & JetBrains", "One Dark, also called Atom One, by Mahmoud Ali: 2 variants (dark and light) for 2 editors, VS Code and JetBrains. Preview and install.", "What is the One Dark theme?"],
+  ["/themes/darcula", "Darcula Theme for VS Code, JetBrains & Helix", "Darcula, the classic JetBrains dark IDE theme: 2 variants for 3 editors, VS Code, JetBrains and Helix. Preview the palette and install.", "What is the Darcula theme?"],
+  ["/themes/monokai", "Monokai Theme for VS Code, JetBrains, Neovim & more", "Monokai, the classic dark syntax theme: 2 variants for 4 editors, including VS Code, JetBrains, Neovim and Helix. Preview and install.", "What is the Monokai theme?"],
+];
+const visibleText = (html) => html.slice(html.indexOf("<body")).replace(/<[^>]+>/g, "");
+for (const [path, title, description, question] of tuned) {
+  const html = await read(path);
+  const head = html.slice(0, html.indexOf("</head>"));
+  assert(head.includes(`<title>${title.replaceAll("&", "&amp;")} · editorthemes</title>`), `Tuned title missing: ${path}`);
+  assert(head.includes(`<meta name="description" content="${description}">`), `Tuned description missing: ${path}`);
+  assert(head.includes('"@type":"FAQPage"'), `FAQ structured data missing: ${path}`);
+  const text = visibleText(html);
+  assert(text.includes(question), `FAQ question not visible: ${path}`);
+  const faq = JSON.parse(head.match(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1])["@graph"].find((node) => node["@type"] === "FAQPage");
+  for (const entity of faq.mainEntity) {
+    assert(text.includes(entity.name), `FAQ question missing on ${path}: ${entity.name}`);
+    assert(text.includes(entity.acceptedAnswer.text), `FAQ answer missing on ${path}: ${entity.acceptedAnswer.text.slice(0, 48)}`);
+  }
+}
+const plain = await read("/themes/tokyo-night");
+assert(!plain.includes("FAQPage"), "Generic theme pages must not emit FAQ structured data");
+const variantPage = await read("/themes/dracula/alucard");
+assert(variantPage.includes("<title>Dracula Alucard theme · editorthemes</title>"), "Variant pages keep the generic title");
+assert(!variantPage.includes("FAQPage"), "Variant pages must not emit FAQ structured data");
+const editorPage = await read("/editors/vscode/dracula");
+assert(!editorPage.includes("FAQPage"), "Editor theme pages must not emit FAQ structured data");
+assert(visibleText(editorPage).includes("Dracula theme for VS Code, JetBrains, Zed, Neovim, Vim, Sublime, Helix, Emacs, Xcode and Visual Studio"), "Editor page should link back to the family with a descriptive anchor");
+assert(links(editorPage).includes("/themes/dracula"), "Editor page should link to the family URL");
+const home = await read("/");
+for (const path of ["/themes/dracula", "/themes/atom-one", "/themes/darcula", "/themes/monokai", "/themes/dark-rock"]) {
+  assert(links(home).includes(path), `Homepage should link to ${path}`);
+}
+const rock = await read("/themes/dark-rock");
+assert(!rock.includes("FAQPage"), "Dark Rock keeps the generic template");
+for (const path of ["/themes/dracula", "/themes/atom-one", "/themes/darcula", "/themes/monokai", "/themes/one"]) {
+  assert(links(rock).includes(path), `Dark Rock should link to ${path}`);
+}
+assert(links(await read("/themes/atom-one")).includes("/themes/one"), "Atom One should link to One Dark and One Light");
 const notFound = await readFile(new URL("../dist/404.html", import.meta.url), "utf8");
 assert.match(notFound, /name="robots" content="noindex, follow"/);
 assert(!notFound.includes('rel="canonical"'), "404 must not declare a canonical URL");
