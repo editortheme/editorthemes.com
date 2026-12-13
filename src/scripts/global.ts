@@ -1,6 +1,35 @@
+import { normalizeHex } from "../lib/color-match";
 import "./cards";
+import { mountColorFind } from "./color-find";
 
 const input = document.querySelector<HTMLInputElement>("#q");
+
+// The full placeholder fits the desktop field. On a phone the color button leaves less room.
+const narrowSearch = matchMedia("(max-width: 860px)");
+const fullPlaceholder = input?.placeholder ?? "";
+function fitPlaceholder(): void {
+  if (!input || !fullPlaceholder) return;
+  input.placeholder = narrowSearch.matches ? "Search themes" : fullPlaceholder;
+}
+narrowSearch.addEventListener("change", fitPlaceholder);
+fitPlaceholder();
+
+// Browse pages filter in place. Everywhere else, a chosen color opens that search on the destination page.
+const colorRoot = document.querySelector<HTMLElement>("[data-color-find]");
+if (colorRoot && !document.querySelector("[data-browse]")) {
+  const form = colorRoot.closest("form");
+  mountColorFind(colorRoot, {
+    color: normalizeHex(new URLSearchParams(location.search).get("color") ?? ""),
+    onChange(color) {
+      const action = form?.getAttribute("action") || "/";
+      const url = new URL(action, location.origin);
+      const q = input?.value.trim() ?? "";
+      if (q) url.searchParams.set("q", q);
+      if (color) url.searchParams.set("color", color.slice(1));
+      location.assign(`${url.pathname}${url.search}`);
+    },
+  });
+}
 
 document.addEventListener("keydown", (e) => {
   if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
