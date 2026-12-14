@@ -12,6 +12,26 @@ export const TERMINAL_THEMES_URL = "https://terminalthemes.com";
 
 export const terminalThemes: Record<string, string> = {
   "catppuccin/mocha": "https://terminalthemes.com/themes/catppuccin-mocha",
+  "catppuccin/macchiato": "https://terminalthemes.com/themes/catppuccin-macchiato",
+  "catppuccin/frappe": "https://terminalthemes.com/themes/catppuccin-frappe",
+  "catppuccin/latte": "https://terminalthemes.com/themes/catppuccin-latte",
+  "dracula/dracula": "https://terminalthemes.com/themes/dracula",
+  "nord/nord": "https://terminalthemes.com/themes/nord",
+  "gruvbox/dark-medium": "https://terminalthemes.com/themes/gruvbox-dark",
+  "gruvbox/light-medium": "https://terminalthemes.com/themes/gruvbox-light",
+  "tokyo-night/night": "https://terminalthemes.com/themes/tokyonight",
+  "tokyo-night/storm": "https://terminalthemes.com/themes/tokyonight-storm",
+  "rose-pine/main": "https://terminalthemes.com/themes/rose-pine",
+  "rose-pine/moon": "https://terminalthemes.com/themes/rose-pine-moon",
+  "rose-pine/dawn": "https://terminalthemes.com/themes/rose-pine-dawn",
+  "kanagawa/wave": "https://terminalthemes.com/themes/kanagawa-wave",
+  "kanagawa/dragon": "https://terminalthemes.com/themes/kanagawa-dragon",
+  "ayu/mirage": "https://terminalthemes.com/themes/ayu-mirage",
+  "ayu/dark": "https://terminalthemes.com/themes/ayu",
+  "night-owl/night-owl": "https://terminalthemes.com/themes/night-owl",
+  "solarized/dark": "https://terminalthemes.com/themes/iterm2-solarized-dark",
+  "solarized/light": "https://terminalthemes.com/themes/iterm2-solarized-light",
+  "one/dark": "https://terminalthemes.com/themes/atom-one-dark",
 };
 
 /** The TerminalThemes page for this variant, when the pilot lists a match. */
