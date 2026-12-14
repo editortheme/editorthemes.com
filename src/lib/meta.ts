@@ -1,4 +1,5 @@
 import { fullName, variantUrl } from "../data";
+import { familySeoOverrides } from "../data/seo";
 import type { Editor, Family, Variant } from "./types";
 
 function list(names: string[]): string {
@@ -7,6 +8,9 @@ function list(names: string[]): string {
 }
 
 export function detailMeta(family: Family, variant: Variant, editors: Editor[]): { title: string; description: string } {
+  // Slugs such as "constructor" exist, so this cannot be a plain inherited property lookup.
+  const override = variant.slug === family.defaultVariant && Object.hasOwn(familySeoOverrides, family.slug) ? familySeoOverrides[family.slug] : undefined;
+  if (override) return { title: override.title, description: override.description };
   const name = fullName(family, variant);
   const where = list(editors.map((e) => e.shortName));
   return {

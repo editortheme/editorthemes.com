@@ -1,5 +1,6 @@
 ---
 import Browse from "../components/Browse.astro";
+import PopularThemes from "../components/PopularThemes.astro";
 import Base from "../layouts/Base.astro";
 import { editors, getFamilies } from "../data";
 
@@ -21,6 +22,7 @@ const variants = families.reduce((n, f) => n + f.variants.length, 0);
         Every theme includes live previews, install instructions and color palettes you can copy. 
         <a href="/editors">Browse by editor</a> to see only themes you can install.
       </p>
+      <PopularThemes />
     </div>
   </Browse>
 </Base>

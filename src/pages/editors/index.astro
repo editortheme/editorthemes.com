@@ -1,4 +1,5 @@
 ---
+import PopularThemes from "../../components/PopularThemes.astro";
 import Base from "../../layouts/Base.astro";
 import { defaultVariant, editors, familiesForEditor } from "../../data";
 
@@ -13,6 +14,7 @@ const items = editors.map((editor) => {
     <div class="page-head">
       <h1>Browse by Editor</h1>
       <p>Find color themes for your code editor. Each theme shows install instructions, live previews and color palettes. <a href="/">Browse all themes</a> across editors or pick your editor below.</p>
+      <PopularThemes />
     </div>
     <ul class="editor-list">
       {

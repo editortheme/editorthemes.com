@@ -2,9 +2,11 @@
 import "../styles/mockups.css";
 import { editorsFor, portsFor, variantSuffix, variantUrl } from "../data";
 import { TERMINAL_THEMES_NAME, terminalThemeUrl } from "../data/terminal-themes";
+import { familyAbout, familyHubLink, relatedThemeLinks } from "../lib/family-seo";
 import { installInfo, priceLabel, themeWebsite } from "../lib/install";
 import { fixThemeUrl } from "../lib/site";
 import { related, type Match } from "../lib/related";
+import ThemeAbout from "./ThemeAbout.astro";
 import { snippets } from "../lib/snippets";
 import type { EditorId, Family, Pricing, Variant } from "../lib/types";
 import { themeVars } from "../lib/vars";
@@ -65,6 +67,10 @@ for (const e of editors) {
   } else priceGroups.push({ editors: e.id, initial: e.id === initialEditor, pricing });
 }
 const otherVariants = family.variants.filter((v) => v.slug !== variant.slug);
+const onFamilyPage = variant.slug === family.defaultVariant && !canonicalUrl;
+const about = onFamilyPage ? familyAbout(family) : undefined;
+const relatedLinks = onFamilyPage ? relatedThemeLinks(family) : [];
+const hub = canonicalUrl ? familyHubLink(family) : undefined;
 const editorNames = editors.map((e) => e.name).join(", ");
 const website = themeWebsite(family, variant);
 const terminalUrl = terminalThemeUrl(family.slug, variant.slug);
@@ -150,6 +156,12 @@ const paletteGroups = [
     </div>
   </div>
 
+  {hub && (
+    <p class="d-hub">
+      <a href={hub.href}>{hub.label}</a>
+    </p>
+  )}
+
   {
     terminalUrl && (
       <p class="d-terminal">
@@ -170,6 +182,8 @@ const paletteGroups = [
       </nav>
     )
   }
+
+  {about && <ThemeAbout about={about} part="intro" />}
 
   <section aria-label="Preview">
     <div class="viewer-bar">
@@ -369,6 +383,8 @@ const paletteGroups = [
     </div>
   </div>
 
+  {about && <ThemeAbout about={about} part="faq" />}
+
   {
     otherVariants.length > 0 && (
       <section class="section" style="margin-top:48px" aria-labelledby="variations-h">
@@ -422,6 +438,24 @@ const paletteGroups = [
       }
     </div>
   </section>
+
+  {
+    relatedLinks.length > 0 && (
+      <section class="section" aria-labelledby="related-themes-h">
+        <div class="section-head">
+          <h2 id="related-themes-h">Related themes</h2>
+        </div>
+        <ul class="related-links">
+          {relatedLinks.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+              <span>{link.note}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </div>
 
 <script>

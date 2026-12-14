@@ -3,6 +3,7 @@ import type { GetStaticPaths } from "astro";
 import ThemeDetail from "../../../components/ThemeDetail.astro";
 import Base from "../../../layouts/Base.astro";
 import { defaultVariant, editorsFor, getFamilies } from "../../../data";
+import { familyAbout, faqStructuredData } from "../../../lib/family-seo";
 import { detailMeta, detailStructuredData } from "../../../lib/meta";
 import type { Family } from "../../../lib/types";
 
@@ -15,8 +16,12 @@ interface Props {
 const { family } = Astro.props;
 const variant = defaultVariant(family);
 const meta = detailMeta(family, variant, editorsFor(family));
+const about = familyAbout(family);
+const pageUrl = new URL(`/themes/${family.slug}`, Astro.site ?? "https://editorthemes.com").href;
+const structuredData = detailStructuredData(family, variant, editorsFor(family), Astro.site);
+if (about) structuredData.push(...faqStructuredData(about, pageUrl));
 ---
 
-<Base title={meta.title} description={meta.description} structuredData={detailStructuredData(family, variant, editorsFor(family), Astro.site)}>
+<Base title={meta.title} description={meta.description} structuredData={structuredData}>
   <ThemeDetail family={family} variant={variant} />
 </Base>

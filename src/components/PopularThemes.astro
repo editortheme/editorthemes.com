@@ -1,0 +1,25 @@
+---
+import { popularThemeLinks } from "../lib/family-seo";
+import type { EditorId } from "../lib/types";
+
+interface Props {
+  editor?: EditorId;
+}
+
+const links = popularThemeLinks(Astro.props.editor);
+---
+
+{
+  links.length > 0 && (
+    <nav class="popular-themes" aria-label="Popular themes">
+      <h2>Popular themes</h2>
+      <ul>
+        {links.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
