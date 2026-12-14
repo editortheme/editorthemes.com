@@ -16,6 +16,39 @@ pnpm build    # static site in dist/
 pnpm check-seo # verify metadata and crawl the built HTML directory (after build)
 ```
 
+## Trying themes in the browser
+
+The action on a theme page follows the selected editor and variant.
+
+| Editor | What opens |
+| --- | --- |
+| VS Code | [VS Code for the Web](https://code.visualstudio.com/docs/remote/vscode-web#_themes) with the Marketplace extension and theme name. Availability depends on the extension's web support. Missing variants, paid ports and extensions without an ID are skipped. |
+| Neovim | Neovim WASM with the pinned Catppuccin and Tokyo Night plugins, or a colorscheme generated from the catalog for other themes. |
+| Vim | Vim 8.2 WASM with highlight groups generated from the catalog. |
+| Emacs | GNU Emacs 30.2 in a browser terminal. The selected palette maps to terminal colors and font-lock faces. TypeScript uses JS mode. Rust and Go use basic highlighting. |
+| Helix | The experimental WASIX port with bundled themes where available and generated TOML otherwise. The default sample is Python. TypeScript is plain text. Resizing scales the terminal grid. |
+
+Local playgrounds label native schemes and approximations. The URL stores the editor, theme, variant and sample language. Try [Neovim with Tokyo Night Moon](http://127.0.0.1:4321/playground/neovim?theme=tokyo-night&variant=moon&lang=py) or [Helix with Catppuccin](http://127.0.0.1:4321/playground/helix?theme=catppuccin&variant=mocha). Edits in local previews live in memory until reset or exit, including files saved inside the editor.
+
+### Development and testing
+
+The first start or build downloads pinned runtime artifacts and checks SHA-256 hashes before use. Allow about 220 MB for downloads. The preparation script caches them under `.cache/playground`, repacks the Emacs runtime with compiled libraries, and generates self-hosted assets and notices under `public/playground/assets`. Keep those files out of Git. Only the playground for the chosen editor loads its runtime in the browser.
+
+Use HTTPS or localhost. The WebAssembly workers require `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Cloudflare applies these through `public/_headers`. Astro mirrors them in development and preview. Other routes keep their existing headers.
+
+Run the following commands with the site running in another terminal.
+
+```sh
+PLAYWRIGHT_SKIP_BROWSER_GC=1 pnpm exec playwright install chromium firefox webkit
+pnpm test:playground
+# To test a local Wrangler server after pnpm build and npx wrangler dev --local
+PLAYGROUND_URL=http://127.0.0.1:8787 pnpm test:playground
+```
+
+To add a native Neovim port, pin its repository, revision, archive hash and supported variants in `src/lib/playground.ts`. The activation commands come from the curated Neovim port's `variantNames`. Verify the plugin works without external tools, check its license and compare the rendered colors with native Neovim before enabling links. When upgrading Neovim, update the release and license checksums and recheck the worker's libuv shared-memory layout and stdin descriptor against the upstream WASM example.
+
+The other editor downloads are pinned in `scripts/playground-sources.json`. Check the upstream licenses and corresponding source links on upgrades. The Vim adapter uses only drawing, lifecycle and input events. The Emacs worker mounts samples in memory without the upstream storage or process services. The Helix filesystem contains just its runtime, config and samples. Never load arbitrary theme code from a URL parameter.
+
 ## Adding a theme
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). In short: `pnpm new-theme "Name" theme-file.json` creates the theme from its VS Code, TextMate or JetBrains file, then you add where it can be installed and open a pull request.

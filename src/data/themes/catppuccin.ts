@@ -112,7 +112,10 @@ export default defineFamily({
     variant("latte", "Latte", "light", latte),
   ],
   ports: [
-    vscode("Catppuccin.catppuccin-vsc", { official: true }),
+    vscode("Catppuccin.catppuccin-vsc", {
+      official: true,
+      variantNames: { mocha: "Catppuccin Mocha", macchiato: "Catppuccin Macchiato", frappe: "Catppuccin Frappé", latte: "Catppuccin Latte" },
+    }),
     jetbrains("Catppuccin Theme", { url: "https://github.com/catppuccin/jetbrains", official: true }),
     zed("Catppuccin", { url: "https://github.com/catppuccin/zed", official: true }),
     neovim("catppuccin/nvim", "catppuccin-mocha", { mocha: "catppuccin-mocha", macchiato: "catppuccin-macchiato", frappe: "catppuccin-frappe", latte: "catppuccin-latte" }, { official: true }),

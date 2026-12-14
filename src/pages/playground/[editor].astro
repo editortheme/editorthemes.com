@@ -1,0 +1,209 @@
+---
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "../../styles/global.css";
+import { familiesForEditor } from "../../data";
+import { getEditor } from "../../data/editors";
+import { packColors } from "../../lib/vars";
+import { readFileSync } from "node:fs";
+import { localEditors, plugins, version, type Scheme, type LocalEditor } from "../../lib/playground";
+import { snippets } from "../../lib/snippets";
+
+export function getStaticPaths() {
+  return localEditors.map(editor => ({params: {editor}}));
+}
+const editor = Astro.params.editor as LocalEditor;
+const title = getEditor(editor).shortName;
+const families = familiesForEditor(editor).sort((a,b) => a.name.localeCompare(b.name));
+const builtins = new Set<string>(editor === "helix" ? JSON.parse(readFileSync("public/playground/assets/helix/themes.json", "utf8")) : []);
+const schemes: Scheme[] = families.flatMap(family => {
+  const plugin = plugins.find(p => p.family === family.slug);
+  const port = family.ports.find(p => p.editor === editor && (editor !== "neovim" || p.id === plugin?.repo));
+  return family.variants.map(item => {
+    const variant = item.slug;
+    const activation = port?.variantNames ? port.variantNames[variant] : variant === family.defaultVariant ? port?.activate : undefined;
+    const native = editor === "neovim" ? plugin?.variants.includes(variant)
+      : editor === "helix" && activation && builtins.has(activation);
+    const back = "/editors/" + editor + "/" + family.slug + (variant === family.defaultVariant ? "" : "/" + variant);
+    return { theme: family.slug, variant, command: native ? activation : undefined, back, name: family.name,
+      label: item.name, colors: packColors(item), dark: item.kind === "dark" };
+  });
+});
+const keys = editor === "emacs" ? [["Ctrl A","Line start"],["Ctrl E","Line end"],["Ctrl S","Search"],["Ctrl G","Cancel"],["Ctrl /","Undo"]]
+  : [["i","Insert"],["Esc","Normal"],["v","Select"],["/","Search"],[":","Command"],["u","Undo"]];
+const samples = snippets.map(({id, filename, code}) => ({ id, filename, code }));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>{title} playground · editorthemes</title>
+  </head>
+  <body>
+    <header>
+      <a class="wordmark" href="/" aria-label="editorthemes home">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <rect x="0.75" y="0.75" width="20.5" height="20.5" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M6 6h5m-5 5h8m-8 5h4" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+        </svg>
+        editorthemes
+      </a>
+      <a id="back" href={"/editors/" + editor}>← Back to theme</a>
+    </header>
+    <main data-runtime={editor} data-title={title} data-schemes={JSON.stringify(schemes)} data-samples={JSON.stringify(samples)}>
+      <div class="tools">
+        <h1>{title} <span>{editor === "neovim" ? "v" + version : "Beta"}</span></h1>
+        <select id="theme" class="select" aria-label="Theme" disabled>
+          {families.map(p => <option value={p.slug}>{p.name}</option>)}
+        </select>
+        <select id="variant" class="select" aria-label="Variant" disabled></select>
+        <button class="btn" id="reset" title="Discard edits and restart Neovim">
+          <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Reset
+        </button>
+        <button class="btn" id="expand" aria-label="Fullscreen" title="Fullscreen" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        </button>
+      </div>
+      <p id="fidelity" role="status"></p>
+      <section aria-label={title + " preview"}>
+        <div class="files" role="group" aria-label="Sample files">
+          {samples.map(file => <button data-file={file.id} disabled>{file.filename}</button>)}
+        </div>
+        <div class="screen">
+          <div id="grid" tabindex="0" role="application" aria-label={title + ". Press Control and Escape to leave the editor."}></div>
+          <div id="status" role="status">Loading preview…</div>
+          <noscript>JavaScript is required to run Neovim.</noscript>
+        </div>
+      </section>
+      <aside aria-label="Keyboard reference">
+        {keys.map(([key,label]) => <span><kbd>{key}</kbd> {label}</span>)}
+        <span><kbd>Ctrl Esc</kbd> Leave editor</span>
+      </aside>
+      <footer>Edits stay in this tab and disappear on reset or exit. <a href="/playground/assets/licenses.txt">Licenses</a></footer>
+    </main>
+    <script>
+      import "../../scripts/playground/main";
+    </script>
+  </body>
+</html>
+<style>
+  header, main {
+    width: min(1360px, 94%);
+    margin: auto;
+  }
+  header, .tools, aside, footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header {
+    justify-content: space-between;
+    height: 60px;
+    border-bottom: 1px solid var(--border);
+  }
+  main { padding: 20px 0; }
+  main:fullscreen {
+    width: 100%;
+    padding: 14px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+  .tools { margin-bottom: 16px; flex-wrap: wrap; }
+  .tools .select { height: 36px; cursor: pointer; min-width: 0; max-width: min(300px, 90vw); }
+  h1 { font-size: 22px; margin-right: 12px; }
+  h1 span { font: 12px var(--font-mono); color: var(--muted); letter-spacing: 0; }
+  #reset { margin-left: auto; }
+  #expand { padding: 0 10px; }
+  #expand[hidden] { display: none; }
+  .tools svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; fill: none; }
+  section {
+    --ink: #cdd6f4;
+    --paper: #1e1e2e;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 10px;
+    overflow: hidden;
+    height: clamp(395px, calc(100dvh - 290px), 980px);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 0 1px var(--border), 0 6px 16px #0000000a;
+  }
+  main:fullscreen section { flex: 1; }
+  main:fullscreen footer { display: none; }
+  section:focus-within { box-shadow: 0 0 0 2px var(--focus); }
+  .files {
+    display: flex;
+    overflow-x: auto;
+    background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+    flex: none;
+  }
+  .files button {
+    font: 13px var(--font-mono);
+    padding: 12px 18px;
+    border: none;
+    background: transparent;
+    color: color-mix(in srgb, var(--ink) 75%, var(--paper));
+  }
+  .files button:hover { color: var(--ink); }
+  .files button[aria-pressed=true] {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: inset 0 2px currentColor;
+  }
+  .files button:focus-visible { outline-offset: -3px; }
+  .screen { flex: 1; min-height: 0; position: relative; margin: 12px; }
+  #grid {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    outline: 0;
+    font: 14px/21px var(--font-mono);
+    font-variant-ligatures: none;
+    white-space: pre;
+    user-select: none;
+    cursor: text;
+  }
+  [data-runtime=neovim] #grid :global(div) { height: 21px; }
+  [data-runtime=neovim] #grid :global(span) { display: inline-block; vertical-align: top; height: 21px; }
+  #fidelity { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  #grid :global(canvas) { display: block; width: 100%; height: 100%; }
+  #grid :global(input) { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; opacity: 0; }
+  #status {
+    position: absolute;
+    inset: 0;
+    align-content: center;
+    text-align: center;
+    padding: 24px;
+    background: var(--paper);
+  }
+  aside, footer { font-size: 14px; color: var(--muted); }
+  aside { flex-wrap: wrap; gap: 10px 22px; margin-top: 20px; }
+  kbd {
+    display: inline-block;
+    text-align: center;
+    min-width: 24px;
+    padding: 1px 6px;
+    font-size: 12px;
+    margin-right: 4px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+  }
+  footer { margin-top: 18px; justify-content: space-between; font-size: 13px; }
+  footer a { text-decoration: underline; }
+  @media (max-width: 660px) {
+    header { font-size: 14px; }
+    .tools { gap: 8px; }
+    .tools select { order: 1; flex: 1; }
+    .screen { margin: 6px; }
+    #grid { font-size: 12px; }
+  }
+</style>

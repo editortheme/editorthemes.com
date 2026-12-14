@@ -1,0 +1,118 @@
+{
+  "emacs/Emscripten.txt": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/licenses/Emscripten.txt",
+    "hash": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+  },
+  "emacs/GPL-2.0-only.txt": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/licenses/GPL-2.0-only.txt",
+    "hash": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+  },
+  "emacs/GPL-3.0-or-later.txt": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/licenses/GPL-3.0-or-later.txt",
+    "hash": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  },
+  "emacs/LICENSE.txt": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/licenses/LICENSE.txt",
+    "hash": "e02bbed83820be9e5e266835ea396fe4987f327ae509f52f035a30784a4724b1"
+  },
+  "emacs/LLVM-compiler-rt.txt": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/licenses/LLVM-compiler-rt.txt",
+    "hash": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+  },
+  "emacs/NOTICE.txt": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/licenses/NOTICE.txt",
+    "hash": "faa95fc1a7c7f281ade5dbd9df33fa5671bd2685647755b7fcd09dc11c757f27"
+  },
+  "emacs/PSF-2.0.txt": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/licenses/PSF-2.0.txt",
+    "hash": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231"
+  },
+  "emacs/Zlib.txt": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/licenses/Zlib.txt",
+    "hash": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243"
+  },
+  "emacs/bootstrap-emacs.pdmp": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/artifacts/emacs-browser-atomics-pdump/bootstrap-emacs.pdmp",
+    "hash": "e91bbed610e92ea3bbeb0b7fbd372e0cdc164d7bcad8f2276537a534fb766ebe"
+  },
+  "emacs/coi-serviceworker.txt": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/licenses/coi-serviceworker.txt",
+    "hash": "3ee2c88cec9f3036fd4b0cba94e94485bb8b4673be7b8e0f3b1496c5baff75cb"
+  },
+  "emacs/files.txt": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/licenses/files.txt",
+    "hash": "d2db8c3284341acaa3a8f7158f13548a7cb33574f685100be5d013652a9d37f5"
+  },
+  "emacs/musl.txt": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/licenses/musl.txt",
+    "hash": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+  },
+  "emacs/part-000": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/artifacts/emacs-browser-atomics-pdump/temacs.data.parts/part-000",
+    "hash": "ec574b6a1c43437420cd193c7a2495a2412a88cb0581d173aee94d6b8caa99f8"
+  },
+  "emacs/part-001": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/artifacts/emacs-browser-atomics-pdump/temacs.data.parts/part-001",
+    "hash": "d9d605c88dce8527c459a2fdc1026ea2788482013d6977ba394b2811fc6e0f75"
+  },
+  "emacs/part-002": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/artifacts/emacs-browser-atomics-pdump/temacs.data.parts/part-002",
+    "hash": "3c156b5e035e70a4941de1b62c8f6f6c9f4985dbe6db325653a32fbb4225de6b"
+  },
+  "emacs/part-003": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/artifacts/emacs-browser-atomics-pdump/temacs.data.parts/part-003",
+    "hash": "eb4214de2b31c6ca80f6919b8940d604485ae81ebcb295e47a1fdab15a573797"
+  },
+  "emacs/part-004": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/artifacts/emacs-browser-atomics-pdump/temacs.data.parts/part-004",
+    "hash": "047db85cc45cf1dee2a2117905d9e1efbdd78c4b15279a333a0caf8f9f7d3faf"
+  },
+  "emacs/temacs.files.json": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/artifacts/emacs-browser-atomics-pdump/temacs.files.json",
+    "hash": "bb782dcc04b5c10ab1b2e03f3cc2016f0b0d3d2fc64f4811b9a5bddf53edd3e8"
+  },
+  "emacs/temacs.js": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/artifacts/emacs-browser-atomics-pdump/temacs.js",
+    "hash": "ef557ba93bbce950d23f6df0706357e1d1033391d4f8bf8d93b9e6fadd536367"
+  },
+  "emacs/temacs.wasm": {
+    "url": "https://raw.githubusercontent.com/modeverv/wasmacs/814bcfdc5e762039cdbb9820a4614db9ed2fd61e/docs/artifacts/emacs-browser-atomics-pdump/temacs.wasm",
+    "hash": "015e5a746e359e875a7153b091d5615977d8ff9adead6ea0069f39c874bb73ab"
+  },
+  "hx/LICENSE": {
+    "url": "https://raw.githubusercontent.com/helix-editor/helix/25.07.1/LICENSE",
+    "hash": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+  },
+  "hx/css.wasm": {
+    "url": "https://raw.githubusercontent.com/ezcorg/helix-web/0dea726e5e9b70e26e19a4a03b86e9f736786b98/public/grammars/css.wasm",
+    "hash": "249eaaaf438f3a02d42ec31a9df2283edec1b0b8c847ebdea3df097af8c963d2"
+  },
+  "hx/go.wasm": {
+    "url": "https://raw.githubusercontent.com/ezcorg/helix-web/0dea726e5e9b70e26e19a4a03b86e9f736786b98/public/grammars/go.wasm",
+    "hash": "266ca7cf54acc84953b6312f1ed2bcd90a036af76cb7fb43721fca4b02f83d2b"
+  },
+  "hx/helix.wasm": {
+    "url": "https://raw.githubusercontent.com/ezcorg/helix-web/0dea726e5e9b70e26e19a4a03b86e9f736786b98/public/helix.wasm",
+    "hash": "068f45e1a2c8c7aecf2426d1fb70b924f08a45ad6b98d490a8ff5835211a1bdc"
+  },
+  "hx/html.wasm": {
+    "url": "https://raw.githubusercontent.com/ezcorg/helix-web/0dea726e5e9b70e26e19a4a03b86e9f736786b98/public/grammars/html.wasm",
+    "hash": "505c4a02cc2b3af1c1d7cf34d516905775621a0580207cac66f0d769a1ee0da1"
+  },
+  "hx/python.wasm": {
+    "url": "https://raw.githubusercontent.com/ezcorg/helix-web/0dea726e5e9b70e26e19a4a03b86e9f736786b98/public/grammars/python.wasm",
+    "hash": "38f9d682aa45fd8efcdbd90bf6bd35126b733ed849a98c6f1cf9e9538c9c5642"
+  },
+  "hx/runtime-bundle.json": {
+    "url": "https://raw.githubusercontent.com/ezcorg/helix-web/0dea726e5e9b70e26e19a4a03b86e9f736786b98/public/runtime-bundle.json",
+    "hash": "d8e9a865c0778adf334cdafafabf4ffbd73aa1c8b67241bb63c8c02d6e4a2b04"
+  },
+  "hx/rust.wasm": {
+    "url": "https://raw.githubusercontent.com/ezcorg/helix-web/0dea726e5e9b70e26e19a4a03b86e9f736786b98/public/grammars/rust.wasm",
+    "hash": "855bf0f8a008b5e5ef376fa19e298ebd5d627660e109faaaa2e7941c40e6a45e"
+  },
+  "vim-license.txt": {
+    "url": "https://raw.githubusercontent.com/vim/vim/v8.2.0055/runtime/doc/uganda.txt",
+    "hash": "19e85c8f89567bb745616c93d8e814e45e05c617bc3f507aeced7628521121f6"
+  }
+}

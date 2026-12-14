@@ -1,0 +1,7 @@
+/playground/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+/playground/assets/nvim-*
+  Cache-Control: public, max-age=31536000, immutable
+/playground/assets/plugins-*
+  Cache-Control: public, max-age=31536000, immutable

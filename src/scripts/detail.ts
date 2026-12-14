@@ -59,6 +59,12 @@ if (root) {
     for (const t of langTabs) t.setAttribute("aria-selected", String(t.dataset.langTab === lang));
 
     const d = pane.dataset;
+    for (const playground of root?.querySelectorAll<HTMLAnchorElement>("[data-playground]") ?? []) {
+      if (playground.dataset.playground === "vscode") continue;
+      const url = new URL(playground.href);
+      url.searchParams.set("lang", lang);
+      playground.href = url.href;
+    }
     setText("[data-fname]", d.filename ?? "");
     setText("[data-fname2]", d.filename2 ?? "");
     setText("[data-langname]", d.label ?? "");
@@ -88,7 +94,7 @@ if (root) {
       if (on && panes) m.querySelector("[data-code-slot]")?.append(panes);
     }
 
-    // Prices and buy buttons that only apply to some editors.
+    // Editor-specific pricing and actions.
     for (const el of root?.querySelectorAll<HTMLElement>("[data-for-editor]") ?? []) {
       el.hidden = !(el.dataset.forEditor ?? "").split(" ").includes(id);
     }
