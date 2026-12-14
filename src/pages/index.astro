@@ -13,16 +13,13 @@ const variants = families.reduce((n, f) => n + f.variants.length, 0);
   description={`Browse ${families.length} color themes and ${variants} variants for VS Code, JetBrains IDEs, Zed, Neovim and ${editors.length - 4} more editors, with live previews.`}
   nav="themes"
 >
-  <Browse>
-    <div class="page-head" slot="head">
-      <h1>Editor Color Themes</h1>
-      <p>
-        Discover {families.length} color themes and {variants} variants across {editors.length} editors. 
-        Find dark and light themes for VS Code, IntelliJ IDEA, CLion, PyCharm, WebStorm, Zed, Neovim and more. 
-        Every theme includes live previews, install instructions and color palettes you can copy. 
-        <a href="/editors">Browse by editor</a> to see only themes you can install.
-      </p>
-      <PopularThemes />
-    </div>
+  <Browse heading="Editor Color Themes">
+    <p>
+      Discover {families.length} color themes and {variants} variants across {editors.length} editors.
+      Find dark and light themes for VS Code, IntelliJ IDEA, CLion, PyCharm, WebStorm, Zed, Neovim and more.
+      Every theme includes live previews, install instructions and color palettes you can copy.
+      <a href="/editors">Browse by editor</a> to see only themes you can install.
+    </p>
+    <PopularThemes />
   </Browse>
 </Base>

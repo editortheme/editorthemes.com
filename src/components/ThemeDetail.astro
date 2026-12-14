@@ -17,6 +17,7 @@ import Terminal from "./mockups/Terminal.astro";
 import VSCode from "./mockups/VSCode.astro";
 import Zed from "./mockups/Zed.astro";
 import ThemeCard from "./ThemeCard.astro";
+import AuthorLink from "./AuthorLink.astro";
 
 interface Props {
   family: Family;
@@ -130,7 +131,7 @@ const paletteGroups = [
       </h1>
       {family.description && <p class="d-desc">{family.description}</p>}
       <div class="d-meta">
-        <span>by {family.author}</span>
+        <span>by <AuthorLink name={family.author} /></span>
         <span>{variant.kind === "dark" ? "Dark" : "Light"}</span>
         {priceGroups.map((g) => <span data-for-editor={g.editors} hidden={!g.initial}>{priceLabel(g.pricing)}</span>)}
         {family.license && <span>{family.license}</span>}
@@ -315,7 +316,7 @@ const paletteGroups = [
         <div class="section-head"><h2 id="details-h">Details</h2></div>
         <dl class="panel facts">
           <dt>Author</dt>
-          <dd>{family.author}</dd>
+          <dd><AuthorLink name={family.author} /></dd>
           <dt>Price</dt>
           <dd>
             {

@@ -1,6 +1,7 @@
 ---
 import { defaultVariant, editorsFor, portsFor, variantSuffix, variantUrl } from "../data";
 import CardFrame from "./CardFrame.astro";
+import AuthorLink from "./AuthorLink.astro";
 import type { EditorId, Family, Pricing, Variant } from "../lib/types";
 import { packColors, themeVars } from "../lib/vars";
 
@@ -66,7 +67,7 @@ const accent = (v: Variant) => `--sw-bg:${v.ui.bg};--sw-fg:${v.syntax.keyword}`;
       </span>
     </div>
     <p class="card-sub">
-      {family.author}
+      <AuthorLink name={family.author} />
     </p>
     <p class="card-match" data-match hidden></p>
     {featured && <p class="card-desc">{family.description}</p>}

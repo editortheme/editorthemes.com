@@ -6,6 +6,7 @@
  * A color (`?color=rrggbb`) ranks the themes that pass the other filters by OKLab distance
  * and keeps the closest ones. Lab values are computed once, the first time a color is used.
  */
+import { authorKey, authorUrl } from "../lib/author";
 import type { BrowseData, BrowseFamily, BrowseVariant } from "../lib/browse";
 import { oklab } from "../lib/color";
 import { bestRole, closestCount, normalizeHex, roleLabs } from "../lib/color-match";
@@ -17,6 +18,7 @@ type Key = "kind" | "price" | "tone";
 
 interface State {
   q: string;
+  author: string;
   kind: string;
   price: string;
   tone: Set<string>;
@@ -53,6 +55,11 @@ const root = document.querySelector<HTMLElement>("[data-browse]");
 if (root) {
   const PAGE = Number(root.dataset.page ?? "48");
   const editor = root.dataset.editor ?? "";
+  const pageHeading = root.querySelector<HTMLElement>("[data-browse-heading]");
+  const defaultHeading = pageHeading?.textContent ?? "";
+  const defaultTitle = document.title;
+  const intro = root.querySelector<HTMLElement>("[data-browse-intro]");
+  const clearAuthor = root.querySelector<HTMLButtonElement>("[data-clear-author]");
   const editorList = root.querySelector<HTMLElement>(".f-editors");
   const editorRows = [...(editorList?.querySelectorAll<HTMLElement>("[data-editor-id]") ?? [])];
   const grid = root.querySelector<HTMLElement>("[data-grid]");
@@ -61,6 +68,8 @@ if (root) {
   const count = root.querySelector<HTMLElement>("[data-count]");
   const empty = root.querySelector<HTMLElement>("[data-empty]");
   const more = root.querySelector<HTMLElement>("[data-more]");
+  const initialCount = count?.textContent ?? "";
+  const initialMoreHidden = more?.hidden ?? true;
   const sidebarReset = root.querySelector<HTMLElement>(".filters > [data-reset]");
   const panel = root.querySelector<HTMLElement>("[data-filters]");
   const backdrop = root.querySelector<HTMLElement>(".filters-backdrop");
@@ -74,10 +83,12 @@ if (root) {
   const searchInputs = [input, sideInput].filter((i): i is HTMLInputElement => i !== null);
 
   const params = new URLSearchParams(location.search);
+  const author = params.get("author")?.trim() ?? "";
   const color = normalizeHex(params.get("color") ?? "") ?? "";
   const sortParam = params.get("sort") ?? "";
   const state: State = {
     q: params.get("q") ?? "",
+    author: authorKey(author),
     kind: params.get("kind") ?? "",
     price: params.get("price") ?? "",
     tone: new Set((params.get("tone") ?? "").split(",").filter(Boolean)),
@@ -102,7 +113,7 @@ if (root) {
 
   const lookMatches = (kind: string, tone: string): boolean =>
     (!state.kind || kind === state.kind) && (state.tone.size === 0 || state.tone.has(tone));
-  const filtersActive = (): boolean => state.q !== "" || state.kind !== "" || state.price !== "" || state.tone.size > 0 || state.color !== "";
+  const filtersActive = (): boolean => state.author !== "" || state.q !== "" || state.kind !== "" || state.price !== "" || state.tone.size > 0 || state.color !== "";
   const lookFiltering = (): boolean => state.kind !== "" || state.tone.size > 0;
 
   const colorRoot = document.querySelector<HTMLElement>("[data-color-find]");
@@ -148,6 +159,7 @@ if (root) {
   }
 
   function matches(f: BrowseFamily): boolean {
+    if (state.author && authorKey(f.a) !== state.author) return false;
     if (!f.v.some((v) => lookMatches(v[2], v[3]))) return false;
     if (state.q) {
       const hay = haystack(f);
@@ -277,7 +289,15 @@ if (root) {
       link.href = href(f, current);
     }
     const sub = card.querySelector(".card-sub");
-    if (sub) sub.textContent = f.a;
+    if (sub) {
+      const url = authorUrl(f.a);
+      if (url) {
+        const link = document.createElement("a");
+        link.href = url;
+        link.textContent = f.a;
+        sub.replaceChildren(link);
+      } else sub.textContent = f.a;
+    }
     const matchEl = card.querySelector<HTMLElement>("[data-match]");
     const match = matchBySlug.get(f.s);
     if (matchEl) {
@@ -395,7 +415,21 @@ if (root) {
   }
 
   function apply(): void {
-    if (data) {
+    const byAuthor = state.author !== "";
+    const title = byAuthor ? `${editor ? defaultHeading : "Themes"} by ${author}` : defaultHeading;
+    if (pageHeading && pageHeading.textContent !== title) {
+      pageHeading.textContent = title;
+      document.title = byAuthor ? `${title} · editorthemes` : defaultTitle;
+    }
+    if (intro) intro.hidden = byAuthor;
+    if (clearAuthor) clearAuthor.hidden = !byAuthor;
+
+    // Don't credit the unfiltered, server-rendered cards to the selected author while loading.
+    if (grid) grid.hidden = byAuthor && !data;
+    if (!data) {
+      if (count) count.textContent = byAuthor ? "Loading themes…" : initialCount;
+      if (more) more.hidden = byAuthor || initialMoreHidden;
+    } else {
       if (state.color) {
         results = rankByColor(data);
       } else {
@@ -450,6 +484,7 @@ if (root) {
       root?.setAttribute("aria-busy", "true");
       void loadData().then((d) => {
         root?.removeAttribute("aria-busy");
+        if (!d && state.author && count) count.textContent = "Could not load themes. Please reload.";
         if (!d || data) return;
         data = d;
         apply();
@@ -469,6 +504,7 @@ if (root) {
 
   function queryString(): string {
     const p = new URLSearchParams();
+    if (state.author) p.set("author", author);
     if (state.q) p.set("q", state.q);
     if (state.kind) p.set("kind", state.kind);
     if (state.price) p.set("price", state.price);
@@ -516,7 +552,14 @@ if (root) {
       return;
     }
 
+    if (target.closest("[data-clear-author]")) {
+      state.author = "";
+      update();
+      return;
+    }
+
     if (target.closest("[data-reset]")) {
+      state.author = "";
       state.q = "";
       state.kind = "";
       state.price = "";

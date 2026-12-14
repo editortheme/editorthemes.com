@@ -5,9 +5,10 @@ import ThemeCard from "./ThemeCard.astro";
 
 interface Props {
   editor?: EditorId;
+  heading: string;
 }
 
-const { editor } = Astro.props;
+const { editor, heading } = Astro.props;
 const families = editor ? familiesForEditor(editor) : getFamilies();
 const featured = featuredFamilies().filter((f) => families.includes(f));
 const total = getFamilies().length;
@@ -103,7 +104,11 @@ const tones: { id: Tone; label: string; color: string }[] = [
   </aside>
 
   <div>
-    <slot name="head" />
+    <div class="page-head">
+      <h1 data-browse-heading>{heading}</h1>
+      <div class="browse-intro" data-browse-intro><slot /></div>
+      <button type="button" class="f-reset" data-clear-author hidden>Clear author filter</button>
+    </div>
 
     {
       featured.length > 0 && (

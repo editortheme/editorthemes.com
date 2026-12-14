@@ -32,23 +32,20 @@ if (editor.id === "jetbrains") {
   searchAction={`/editors/${editor.id}`}
   nav="editors"
 >
-  <Browse editor={editor.id}>
-    <div class="page-head" slot="head">
-      <h1>{editor.name} themes</h1>
-      <p>{editor.howTo}</p>
-      {editor.id === "vscode" && (
-        <p>
-          Not sure which theme to pick? See our friends at Kodyfier for a{" "}
-          <a href="https://kodyfier.com/guides/best-vscode-themes" rel="noopener" style="text-decoration: underline; text-underline-offset: 3px">hand-picked list of the best VS Code themes for 2026</a>.
-        </p>
-      )}
-      {editor.id === "neovim" && (
-        <p>
-          Looking for a different palette?{" "}
-          <a href="https://nvimcolors.com/" style="text-decoration: underline; text-underline-offset: 3px">Build your own Neovim colorscheme with Nvim Colors</a>.
-        </p>
-      )}
-      <PopularThemes editor={editor.id} />
-    </div>
+  <Browse editor={editor.id} heading={`${editor.name} themes`}>
+    <p>{editor.howTo}</p>
+    {editor.id === "vscode" && (
+      <p>
+        Not sure which theme to pick? See our friends at Kodyfier for a{" "}
+        <a href="https://kodyfier.com/guides/best-vscode-themes" rel="noopener" style="text-decoration: underline; text-underline-offset: 3px">hand-picked list of the best VS Code themes for 2026</a>.
+      </p>
+    )}
+    {editor.id === "neovim" && (
+      <p>
+        Looking for a different palette?{" "}
+        <a href="https://nvimcolors.com/" style="text-decoration: underline; text-underline-offset: 3px">Build your own Neovim colorscheme with Nvim Colors</a>.
+      </p>
+    )}
+    <PopularThemes editor={editor.id} />
   </Browse>
 </Base>

@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import AuthorLink from "./AuthorLink.astro";
 import { defaultVariant, editorsFor, fullName, variantUrl } from "../data";
 import { DIRECTORY_PAGE_SIZE, directoryFamilies, directoryPageCount, directoryUrl } from "../lib/directory";
 
@@ -41,7 +42,7 @@ const structuredData = [{
             <i aria-hidden="true" style={`background:${defaultVariant(family).ui.bg};border-color:${defaultVariant(family).syntax.keyword}`} />
             <h3><a href={`/themes/${family.slug}`}>{family.name}</a></h3>
           </div>
-          <p class="muted">by {family.author}</p>
+          <p class="muted">by <AuthorLink name={family.author} /></p>
           <p>{editorsFor(family).map((e) => e.shortName).join(" · ")}</p>
           <ul class="directory-variants" aria-label={`${family.name} variants`}>
             {family.variants.map((variant) => (

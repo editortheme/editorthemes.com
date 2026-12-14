@@ -591,6 +591,14 @@ kbd {
   color: var(--muted);
 }
 
+.browse-intro p + p {
+  margin-top: 6px;
+}
+
+[data-browse-heading] {
+  overflow-wrap: anywhere;
+}
+
 .toolbar {
   display: flex;
   align-items: center;
@@ -629,6 +637,10 @@ kbd {
 
 .section-head p {
   color: var(--muted);
+}
+
+.grid[hidden] {
+  display: none;
 }
 
 .grid {
@@ -781,6 +793,24 @@ kbd {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Only the author's name should sit above the card's full-size theme link. */
+.card-sub a {
+  position: relative;
+  z-index: 1;
+}
+
+.card-sub a,
+.directory-item .muted a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.card-sub a:hover,
+.directory-item .muted a:hover {
+  text-decoration-color: currentColor;
 }
 
 .card-match {

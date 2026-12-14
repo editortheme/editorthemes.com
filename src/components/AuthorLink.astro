@@ -1,0 +1,12 @@
+---
+import { authorUrl } from "../lib/author";
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const href = authorUrl(name);
+---
+
+{href ? <a href={href}>{name}</a> : name}
