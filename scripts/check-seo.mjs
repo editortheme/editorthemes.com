@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { terminalThemes, TERMINAL_THEMES_URL } from "../src/data/terminal-themes.ts";
 
 const origin = "https://editorthemes.com";
 const read = (path) => readFile(new URL(`../dist${path === "/" ? "/index.html" : `${path}/index.html`}`, import.meta.url), "utf8");
@@ -26,12 +27,35 @@ while (queue.length) {
   assert.match(html, /aria-current="page"/, `Pagination has no current page: ${path}`);
 }
 const themePaths = paths.filter((p) => p.startsWith("/themes/") && !directoryPath(p));
+// Default variants use the family URL. Check the same reciprocal link on
+// the canonical theme page and every editor-specific copy of that variant.
+const { families, editors } = JSON.parse(await readFile(new URL("../dist/data/themes.json", import.meta.url), "utf8"));
+const terminalPrefix = `${TERMINAL_THEMES_URL}/themes/`;
+const terminalLinks = new Map();
+for (const [key, url] of Object.entries(terminalThemes)) {
+  const [slug, variant] = key.split("/");
+  const family = families.find((f) => f.s === slug);
+  assert(family?.v.some(([id]) => id === variant), `Unknown TerminalThemes match: ${key}`);
+  const suffix = family.v[family.d][0] === variant ? slug : key;
+  terminalLinks.set(`/themes/${suffix}`, url);
+  for (const index of family.e) terminalLinks.set(`/editors/${editors[index].id}/${suffix}`, url);
+}
 for (const path of themePaths) assert(themeLinks.has(path), `Unreachable theme: ${path}`);
 for (const path of paths.filter(directoryPath)) assert(seen.has(path), `Unreachable directory page: ${path}`);
 for (const path of ["/", "/editors/vscode"]) assert(links(await read(path)).includes("/themes"), `${path} must link to the directory`);
 
 for (const path of paths) {
   const html = await read(path || "/");
+  const expected = terminalLinks.get(path);
+  if (expected) {
+    const callout = html.match(/<p class="d-terminal"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "";
+    assert.deepEqual(links(callout), [expected], `Missing or incorrect TerminalThemes callout: ${path}`);
+    terminalLinks.delete(path);
+  }
+  if (html.includes(terminalPrefix)) {
+    const targets = links(html).filter((href) => href.startsWith(terminalPrefix));
+    assert.deepEqual([...new Set(targets)], expected ? [expected] : [], `Wrong terminal theme link: ${path}`);
+  }
   const head = html.slice(0, html.indexOf("</head>"));
   assert(head.includes(`rel="canonical" href="${origin}${path || "/"}"`), `Wrong canonical: ${path}`);
   assert.match(head, /property="og:image" content="https:\/\/editorthemes.com\/social-preview.png"/, `Missing social image: ${path}`);
@@ -41,6 +65,7 @@ for (const path of paths) {
   assert.equal(JSON.parse(json)["@context"], "https://schema.org");
   assert(!head.includes('name="robots" content="noindex'), `Indexed page is noindex: ${path}`);
 }
+assert.deepEqual([...terminalLinks.keys()], [], "Missing pages for TerminalThemes links");
 
 for (const [path, name] of [["/themes/monokai-pro", "Monokai Pro"], ["/themes/tokyo-night", "Tokyo Night"], ["/themes/catppuccin/macchiato", "Catppuccin Macchiato"]]) {
   const html = await read(path);

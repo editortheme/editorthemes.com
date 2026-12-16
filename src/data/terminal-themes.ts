@@ -34,7 +34,7 @@ export const terminalThemes: Record<string, string> = {
   "one/dark": "https://terminalthemes.com/themes/atom-one-dark",
 };
 
-/** The TerminalThemes page for this variant, when the pilot lists a match. */
+/** The matching TerminalThemes page, if this variant has one. */
 export function terminalThemeUrl(familySlug: string, variantSlug: string): string | undefined {
   return terminalThemes[`${familySlug}/${variantSlug}`];
 }
